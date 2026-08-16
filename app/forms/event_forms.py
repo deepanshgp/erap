@@ -58,6 +58,13 @@ class EventForm(FlaskForm):
     )
     submit = SubmitField("Save Event")
 
+    def validate_start_time(self, field):
+        if field.data:
+            from datetime import datetime, timedelta
+            now = datetime.now() - timedelta(minutes=5)
+            if field.data < now:
+                raise ValidationError("Start time cannot be in the past.")
+
     def validate_end_time(self, field):
         if self.start_time.data and field.data:
             if field.data <= self.start_time.data:

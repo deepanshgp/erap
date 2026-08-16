@@ -1,6 +1,7 @@
 import os
 
-from flask import Flask, render_template
+from flask import Flask, flash, render_template
+from werkzeug.exceptions import HTTPException
 
 from app.config import config_by_name
 from app.extensions import csrf, db, login_manager, migrate
@@ -54,6 +55,10 @@ def create_app(config_name=None):
         res.pop(key, None)
         return res
 
+    @app.errorhandler(400)
+    def bad_request(error):
+        return render_template("errors/400.html"), 400
+
     @app.errorhandler(403)
     def forbidden(error):
         return render_template("errors/403.html"), 403
@@ -61,5 +66,14 @@ def create_app(config_name=None):
     @app.errorhandler(404)
     def not_found(error):
         return render_template("errors/404.html"), 404
+
+    @app.errorhandler(Exception)
+    def handle_unexpected_error(e):
+        app.logger.exception(e)
+        if isinstance(e, HTTPException):
+            return e
+        db.session.rollback()
+        flash("Something went wrong on our end. Please try again.", "error")
+        return render_template("errors/500.html"), 500
 
     return app

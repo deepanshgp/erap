@@ -50,6 +50,13 @@ class ResourceRequestForm(FlaskForm):
     )
     submit = SubmitField("Submit Request")
 
+    def validate_requested_start(self, field):
+        if field.data:
+            from datetime import datetime, timedelta
+            now = datetime.now() - timedelta(minutes=5)
+            if field.data < now:
+                raise ValidationError("Start time cannot be in the past.")
+
     def validate_requested_end(self, field):
         if self.requested_start.data and field.data:
             if field.data <= self.requested_start.data:

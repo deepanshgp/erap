@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Resource Availability Checker - ERAP{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Resource Availability Checker</h1>
+            <p class="text-sm text-slate-500 mt-1">Standalone pre-planning tool to inspect booked schedules and verify conflict-free time slots.</p>
+        </div>
+        <a href="{{ url_for('events.list_events') }}" class="text-sm font-semibold text-slate-600 hover:text-slate-900">
+            &larr; Events Directory
+        </a>
+    </div>
+
+    <!-- Control Filters & Time Input Panel -->
+    <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Resource Type Filter -->
+            <div>
+                <label for="checker-type-filter" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Filter by Type</label>
+                <select id="checker-type-filter" class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    <option value="">All Categories</option>
+                    {% for t in resource_types %}
+                        <option value="{{ t }}">{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Specific Resource -->
+            <div>
+                <label for="checker-resource-select" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Target Asset <span class="text-rose-500">*</span></label>
+                <select id="checker-resource-select" class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    {% for r in active_resources %}
+                        <option value="{{ r.id }}" data-type="{{ r.type.value }}" {% if selected_resource and selected_resource.id == r.id %}selected{% endif %}>
+                            {{ r.name }} {% if r.capacity %}(Cap: {{ r.capacity }}){% endif %} [{{ r.owning_department.code if r.owning_department else 'Shared' }}]
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Date Picker -->
+            <div>
+                <label for="checker-date-input" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Schedule Date <span class="text-rose-500">*</span></label>
+                <input type="date" id="checker-date-input" value="{{ selected_date }}" class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500">
+            </div>
+
+            <!-- Candidate Window Start / End -->
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label for="checker-start-time" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Start</label>
+                    <input type="time" id="checker-start-time" value="10:00" class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="checker-end-time" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">End</label>
+                    <input type="time" id="checker-end-time" value="14:00" class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Box Live Status -->
+        <div id="availability-result-box" class="pt-2">
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-500">
+                Checking availability...
+            </div>
+        </div>
+    </div>
+
+    <!-- Day Schedule Timeline Visualizer (08:00 AM - 08:00 PM) -->
+    <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-base font-bold text-slate-900">Day Schedule Timeline</h2>
+                <p class="text-xs text-slate-500">Visual occupancy breakdown across 8:00 AM &ndash; 8:00 PM</p>
+            </div>
+            <div class="flex items-center space-x-4 text-xs">
+                <div class="flex items-center space-x-1.5">
+                    <span class="w-3 h-3 bg-rose-500 rounded"></span>
+                    <span class="text-slate-600 font-medium">Booked / Allocated</span>
+                </div>
+                <div class="flex items-center space-x-1.5">
+                    <span class="w-3 h-3 bg-emerald-500/30 border border-emerald-500 rounded"></span>
+                    <span class="text-slate-600 font-medium">Candidate Window</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline Container -->
+        <div class="pt-6 pb-2">
+            <!-- Timeline Ruler / Hours -->
+            <div class="relative w-full h-5 text-[11px] font-mono text-slate-400 select-none mb-1">
+                <span class="absolute -translate-x-1/2 left-[0%]">08:00</span>
+                <span class="absolute -translate-x-1/2 left-[16.66%]">10:00</span>
+                <span class="absolute -translate-x-1/2 left-[33.33%]">12:00</span>
+                <span class="absolute -translate-x-1/2 left-[50%]">14:00</span>
+                <span class="absolute -translate-x-1/2 left-[66.66%]">16:00</span>
+                <span class="absolute -translate-x-1/2 left-[83.33%]">18:00</span>
+                <span class="absolute -translate-x-1/2 left-[100%]">20:00</span>
+            </div>
+
+            <!-- Timeline Bar Track -->
+            <div id="timeline-track" class="relative w-full h-12 bg-slate-100 border border-slate-200 rounded-lg overflow-hidden shadow-inner">
+                <!-- Grid vertical guideline marks -->
+                <div class="absolute inset-0 grid grid-cols-6 pointer-events-none divide-x divide-slate-200/80">
+                    <div></div><div></div><div></div><div></div><div></div><div></div>
+                </div>
+
+                <!-- Booked Segment Blocks (server rendered initial + JS refreshed) -->
+                {% for seg in booked_segments %}
+                    <div class="booked-segment-block absolute top-0 bottom-0 bg-rose-500/80 hover:bg-rose-600 text-white text-[10px] font-semibold flex items-center justify-center overflow-hidden transition rounded shadow-sm border border-rose-600 cursor-pointer"
+                        style="left: {{ seg.left_pct }}%; width: {{ seg.width_pct }}%;"
+                        title="{{ seg.event_name }} ({{ seg.start_time }} - {{ seg.end_time }})">
+                        <span class="truncate px-1">{{ seg.event_name }}</span>
+                    </div>
+                {% endfor %}
+
+                <!-- Dynamic Candidate Highlight Block -->
+                <div id="timeline-candidate-highlight" class="absolute top-0 bottom-0 z-20 hidden"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{{ url_for('static', filename='js/availability.js') }}"></script>
+{% endblock %}

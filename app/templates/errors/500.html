@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}500 Server Error - ERAP{% endblock %}
+
+{% block content %}
+<div class="min-h-[50vh] flex flex-col items-center justify-center text-center px-4">
+    <div class="w-16 h-16 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mb-4 border border-rose-200">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </div>
+    <h1 class="text-3xl font-bold text-slate-900 tracking-tight">500 - Internal Server Error</h1>
+    <p class="text-slate-500 mt-2 max-w-md text-sm">Something went wrong on our end while processing your request. Please try again or contact the system administrator.</p>
+    <div class="mt-6 flex items-center space-x-3">
+        <a href="{{ url_for('dashboard.index') }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition">
+            Return to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

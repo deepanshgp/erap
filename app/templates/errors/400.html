@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}400 Bad Request - ERAP{% endblock %}
+
+{% block content %}
+<div class="min-h-[50vh] flex flex-col items-center justify-center text-center px-4">
+    <div class="w-16 h-16 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mb-4 border border-amber-200">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+    </div>
+    <h1 class="text-3xl font-bold text-slate-900 tracking-tight">400 - Bad Request</h1>
+    <p class="text-slate-500 mt-2 max-w-md text-sm">The request could not be processed due to invalid parameters or formatting.</p>
+    <div class="mt-6 flex items-center space-x-3">
+        <a href="{{ url_for('dashboard.index') }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition">
+            Go to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}
