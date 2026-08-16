@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Resource' if is_edit else 'Add New Resource' }} - ERAP{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ 'Edit Resource' if is_edit else 'Add New Resource' }}</h1>
+            <p class="text-sm text-slate-500 mt-1">Configure campus resource attributes, type category, and department ownership.</p>
+        </div>
+        <a href="{{ url_for('resources.list_resources') }}" class="text-sm font-semibold text-slate-600 hover:text-slate-900">
+            &larr; Back to Resources
+        </a>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-sm">
+        <form method="post" action="{{ url_for('resources.update_resource', resource_id=resource.id) if is_edit else url_for('resources.create_resource') }}" class="space-y-6" novalidate>
+            {{ form.csrf_token }}
+
+            <!-- Resource Name -->
+            <div>
+                <label for="name" class="block text-sm font-semibold text-slate-700 mb-1">Resource Name <span class="text-rose-500">*</span></label>
+                {{ form.name(class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500" + (" border-rose-300 ring-rose-200 ring-1" if form.name.errors else ""), placeholder="e.g. Main Auditorium A or HD Projector 1") }}
+                {% for err in form.name.errors %}
+                    <p class="text-xs text-rose-600 mt-1 font-medium">{{ err }}</p>
+                {% endfor %}
+            </div>
+
+            <!-- Type -->
+            <div>
+                <label for="type" class="block text-sm font-semibold text-slate-700 mb-1">Resource Type <span class="text-rose-500">*</span></label>
+                {{ form.type(id="resource-type-select", class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500" + (" border-rose-300 ring-rose-200 ring-1" if form.type.errors else "")) }}
+                {% for err in form.type.errors %}
+                    <p class="text-xs text-rose-600 mt-1 font-medium">{{ err }}</p>
+                {% endfor %}
+            </div>
+
+            <!-- Capacity (Conditionally hidden for Projector, Microphone, Camera) -->
+            <div id="capacity-group">
+                <label for="capacity" class="block text-sm font-semibold text-slate-700 mb-1">Capacity (Seats / Workstations)</label>
+                {{ form.capacity(id="capacity-input", class="w-full sm:w-1/2 rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500" + (" border-rose-300 ring-rose-200 ring-1" if form.capacity.errors else ""), placeholder="e.g. 200", min="0") }}
+                {% for err in form.capacity.errors %}
+                    <p class="text-xs text-rose-600 mt-1 font-medium">{{ err }}</p>
+                {% endfor %}
+                <p class="text-xs text-slate-400 mt-1">Maximum headcount this room or facility can accommodate.</p>
+            </div>
+
+            <!-- Owning Department -->
+            <div>
+                <label for="owning_department_id" class="block text-sm font-semibold text-slate-700 mb-1">Owning Department</label>
+                {{ form.owning_department_id(class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500") }}
+                <p class="text-xs text-slate-400 mt-1">If assigned to a department, cross-department requests will require owning department sign-off.</p>
+            </div>
+
+            <!-- Active Status -->
+            <div class="flex items-center space-x-3 pt-2">
+                {{ form.is_active(class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500") }}
+                <label for="is_active" class="text-sm font-medium text-slate-700">Active and available for booking</label>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+                <a href="{{ url_for('resources.list_resources') }}" class="px-4 py-2 border border-slate-300 text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-50 transition">
+                    Cancel
+                </a>
+                <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition">
+                    {{ 'Update Resource' if is_edit else 'Create Resource' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const typeSelect = document.getElementById('resource-type-select');
+        const capacityGroup = document.getElementById('capacity-group');
+        const capacityInput = document.getElementById('capacity-input');
+
+        const exemptTypes = ['Projector', 'Microphone', 'Camera'];
+
+        function updateCapacityVisibility() {
+            if (!typeSelect || !capacityGroup) return;
+            const selectedType = typeSelect.value;
+            if (exemptTypes.includes(selectedType)) {
+                capacityGroup.style.display = 'none';
+                if (capacityInput) {
+                    capacityInput.value = '';
+                }
+            } else {
+                capacityGroup.style.display = 'block';
+            }
+        }
+
+        if (typeSelect) {
+            typeSelect.addEventListener('change', updateCapacityVisibility);
+            updateCapacityVisibility();
+        }
+    });
+</script>
+{% endblock %}

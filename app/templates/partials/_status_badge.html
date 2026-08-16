@@ -1,0 +1,30 @@
+{# Macro / Partial for status badges #}
+{% macro render_status_badge(status_val) %}
+    {% set s = status_val.value if status_val is defined and status_val.value is defined else (status_val|string) %}
+    {% if s == "Pending" %}
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">
+            <span class="w-1.5 h-1.5 mr-1.5 bg-amber-500 rounded-full"></span>
+            Pending
+        </span>
+    {% elif s in ["Approved", "Allocated"] %}
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
+            <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-500 rounded-full"></span>
+            {{ s }}
+        </span>
+    {% elif s in ["Rejected", "Cancelled"] %}
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-300">
+            <span class="w-1.5 h-1.5 mr-1.5 bg-rose-500 rounded-full"></span>
+            {{ s }}
+        </span>
+    {% elif s == "Completed" %}
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-300">
+            <span class="w-1.5 h-1.5 mr-1.5 bg-sky-500 rounded-full"></span>
+            Completed
+        </span>
+    {% else %}
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300">
+            <span class="w-1.5 h-1.5 mr-1.5 bg-slate-400 rounded-full"></span>
+            {{ s if s else "Draft" }}
+        </span>
+    {% endif %}
+{% endmacro %}

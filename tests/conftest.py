@@ -1,10 +1,12 @@
 import os
 from datetime import datetime, timezone
 import pytest
+from werkzeug.security import generate_password_hash
 
 os.environ["SECRET_KEY"] = "test-secret"
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
 os.environ["FLASK_ENV"] = "testing"
+os.environ["WTF_CSRF_ENABLED"] = "false"
 
 from app import create_app
 from app.extensions import db
@@ -26,6 +28,7 @@ from app.models import (
 @pytest.fixture()
 def app():
     app = create_app("testing")
+    app.config["WTF_CSRF_ENABLED"] = False
     return app
 
 
@@ -36,6 +39,11 @@ def app_context(app):
         yield app
         db.session.remove()
         db.drop_all()
+
+
+@pytest.fixture()
+def client(app_context):
+    return app_context.test_client()
 
 
 @pytest.fixture()
@@ -59,9 +67,23 @@ def sample_user(app_context, sample_dept):
     user = User(
         name="Test Organizer",
         email="organizer@college.edu",
-        password_hash="hashed_password",
+        password_hash=generate_password_hash("password123"),
         role=UserRole.ORGANIZER,
         department_id=sample_dept.id,
+    )
+    db.session.add(user)
+    db.session.commit()
+    return user
+
+
+@pytest.fixture()
+def other_user(app_context, other_dept):
+    user = User(
+        name="Other Organizer",
+        email="other_organizer@college.edu",
+        password_hash=generate_password_hash("password123"),
+        role=UserRole.ORGANIZER,
+        department_id=other_dept.id,
     )
     db.session.add(user)
     db.session.commit()
@@ -73,7 +95,7 @@ def admin_user(app_context):
     user = User(
         name="Institute Admin",
         email="admin@college.edu",
-        password_hash="hashed_admin_password",
+        password_hash=generate_password_hash("admin123"),
         role=UserRole.ADMIN,
     )
     db.session.add(user)

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% from "partials/_status_badge.html" import render_status_badge %}
+
+{% block title %}Events Directory - ERAP{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Events Directory</h1>
+            <p class="text-sm text-slate-500 mt-1">Browse, filter, and manage campus events and academic workshops.</p>
+        </div>
+        <a href="{{ url_for('events.new_event') }}" class="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            Create New Event
+        </a>
+    </div>
+
+    <!-- Filters Box -->
+    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+        <form method="get" action="{{ url_for('events.list_events') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+            <!-- Status Dropdown -->
+            <div>
+                <label for="status" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Status</label>
+                <select id="status" name="status" class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    <option value="">All Statuses</option>
+                    {% for st in all_statuses %}
+                        <option value="{{ st }}" {% if current_status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Date From -->
+            <div>
+                <label for="date_from" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">From Date</label>
+                <input type="date" id="date_from" name="date_from" value="{{ date_from }}" class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500">
+            </div>
+
+            <!-- Date To -->
+            <div>
+                <label for="date_to" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">To Date</label>
+                <input type="date" id="date_to" name="date_to" value="{{ date_to }}" class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500">
+            </div>
+
+            <!-- Organizer Free-text Search -->
+            <div>
+                <label for="organizer" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Organizer</label>
+                <input type="text" id="organizer" name="organizer" value="{{ organizer_query }}" placeholder="Search organizer..." class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500">
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="flex items-center gap-2">
+                <button type="submit" class="w-full inline-flex justify-center items-center px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg shadow-sm transition">
+                    Filter
+                </button>
+                <a href="{{ url_for('events.list_events') }}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-medium rounded-lg transition" title="Reset Filters">
+                    Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Events Table -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-6 py-3.5">Event Name</th>
+                        <th class="px-6 py-3.5">Organizer</th>
+                        <th class="px-6 py-3.5">Department</th>
+                        <th class="px-6 py-3.5">Date & Time</th>
+                        <th class="px-6 py-3.5">Attendance</th>
+                        <th class="px-6 py-3.5">Status</th>
+                        <th class="px-6 py-3.5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                    {% for ev in events %}
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="px-6 py-4 font-semibold text-slate-900 whitespace-nowrap">
+                                <a href="{{ url_for('events.detail', event_id=ev.id) }}" class="hover:text-indigo-600">
+                                    {{ ev.name }}
+                                </a>
+                                {% if ev.hosting_organization %}
+                                    <div class="text-xs font-normal text-slate-500">{{ ev.hosting_organization.name }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-slate-600 whitespace-nowrap">{{ ev.organizer.name }}</td>
+                            <td class="px-6 py-4 text-slate-600 whitespace-nowrap">
+                                {% if ev.hosting_department %}
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">
+                                        {{ ev.hosting_department.code }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-slate-400">&mdash;</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-slate-600 text-xs whitespace-nowrap">
+                                <div>{{ ev.start_time.strftime('%b %d, %Y') }}</div>
+                                <div class="text-slate-400">{{ ev.start_time.strftime('%I:%M %p') }} &ndash; {{ ev.end_time.strftime('%I:%M %p') }}</div>
+                            </td>
+                            <td class="px-6 py-4 text-slate-600 whitespace-nowrap font-medium">{{ ev.expected_attendance }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ render_status_badge(ev.status) }}</td>
+                            <td class="px-6 py-4 text-right whitespace-nowrap space-x-2">
+                                <a href="{{ url_for('events.detail', event_id=ev.id) }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-900">View</a>
+                                {% if current_user.role.value == 'Admin' or ev.organizer_id == current_user.id %}
+                                    <a href="{{ url_for('events.edit_event', event_id=ev.id) }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">Edit</a>
+                                    {% if ev.status.value not in ['Cancelled', 'Completed'] %}
+                                        <form method="post" action="{{ url_for('events.cancel_event_route', event_id=ev.id) }}" class="inline" onsubmit="return confirm('Are you sure you want to cancel this event?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="text-xs font-semibold text-rose-600 hover:text-rose-900">Cancel</button>
+                                        </form>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="px-6 py-12 text-center text-sm text-slate-400">
+                                No events matched your filter criteria.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "partials/_pagination.html" %}
+    </div>
+</div>
+{% endblock %}

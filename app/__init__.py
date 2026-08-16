@@ -46,6 +46,14 @@ def create_app(config_name=None):
 
     register_cli(app)
 
+    @app.template_filter("reject_key")
+    def reject_key(d, key):
+        if not isinstance(d, dict):
+            return d
+        res = dict(d)
+        res.pop(key, None)
+        return res
+
     @app.errorhandler(403)
     def forbidden(error):
         return render_template("errors/403.html"), 403

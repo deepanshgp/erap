@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Event' if is_edit else 'Create New Event' }} - ERAP{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ 'Edit Event' if is_edit else 'Create New Event' }}</h1>
+            <p class="text-sm text-slate-500 mt-1">Fill in the event details, schedule window, and anticipated attendance.</p>
+        </div>
+        <a href="{{ url_for('events.list_events') }}" class="text-sm font-semibold text-slate-600 hover:text-slate-900">
+            &larr; Back to Events
+        </a>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-sm">
+        <form method="post" action="{{ url_for('events.update_event', event_id=event.id) if is_edit else url_for('events.create_event') }}" class="space-y-6" novalidate>
+            {{ form.csrf_token }}
+
+            <!-- Event Name -->
+            <div>
+                <label for="name" class="block text-sm font-semibold text-slate-700 mb-1">Event Name <span class="text-rose-500">*</span></label>
+                {{ form.name(class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500" + (" border-rose-300 ring-rose-200 ring-1" if form.name.errors else ""), placeholder="e.g. Annual Department Workshop 2026") }}
+                {% for err in form.name.errors %}
+                    <p class="text-xs text-rose-600 mt-1 font-medium">{{ err }}</p>
+                {% endfor %}
+            </div>
+
+            <!-- Department and Organization Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <!-- Hosting Department -->
+                <div>
+                    <label for="hosting_department_id" class="block text-sm font-semibold text-slate-700 mb-1">Hosting Department</label>
+                    {{ form.hosting_department_id(class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500") }}
+                    <p class="text-xs text-slate-400 mt-1">Leave as Shared Pool if institute-wide.</p>
+                </div>
+
+                <!-- Hosting Organization -->
+                <div>
+                    <label for="hosting_organization_id" class="block text-sm font-semibold text-slate-700 mb-1">Hosting Organization / Club</label>
+                    {{ form.hosting_organization_id(class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500") }}
+                    <p class="text-xs text-slate-400 mt-1">Optional committee or student club.</p>
+                </div>
+            </div>
+
+            <!-- Expected Attendance -->
+            <div>
+                <label for="expected_attendance" class="block text-sm font-semibold text-slate-700 mb-1">Expected Attendance <span class="text-rose-500">*</span></label>
+                {{ form.expected_attendance(class="w-full sm:w-1/2 rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500" + (" border-rose-300 ring-rose-200 ring-1" if form.expected_attendance.errors else ""), placeholder="e.g. 150", min="0") }}
+                {% for err in form.expected_attendance.errors %}
+                    <p class="text-xs text-rose-600 mt-1 font-medium">{{ err }}</p>
+                {% endfor %}
+                <p class="text-xs text-slate-400 mt-1">Used by the engine to validate venue capacity suitability.</p>
+            </div>
+
+            <!-- Date & Time Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <!-- Start Time -->
+                <div>
+                    <label for="start_time" class="block text-sm font-semibold text-slate-700 mb-1">Start Date & Time <span class="text-rose-500">*</span></label>
+                    {{ form.start_time(class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500" + (" border-rose-300 ring-rose-200 ring-1" if form.start_time.errors else "")) }}
+                    {% for err in form.start_time.errors %}
+                        <p class="text-xs text-rose-600 mt-1 font-medium">{{ err }}</p>
+                    {% endfor %}
+                </div>
+
+                <!-- End Time -->
+                <div>
+                    <label for="end_time" class="block text-sm font-semibold text-slate-700 mb-1">End Date & Time <span class="text-rose-500">*</span></label>
+                    {{ form.end_time(class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500" + (" border-rose-300 ring-rose-200 ring-1" if form.end_time.errors else "")) }}
+                    {% for err in form.end_time.errors %}
+                        <p class="text-xs text-rose-600 mt-1 font-medium">{{ err }}</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+                <a href="{{ url_for('events.list_events') }}" class="px-4 py-2 border border-slate-300 text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-50 transition">
+                    Cancel
+                </a>
+                <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition">
+                    {{ 'Update Event' if is_edit else 'Save and Proceed' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

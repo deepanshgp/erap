@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% from "partials/_status_badge.html" import render_status_badge %}
+
+{% block title %}{{ event.name }} - Event Details - ERAP{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <div class="flex items-center space-x-3">
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ event.name }}</h1>
+                {{ render_status_badge(event.status) }}
+            </div>
+            <p class="text-sm text-slate-500 mt-1">Organized by <span class="font-medium text-slate-700">{{ event.organizer.name }}</span> ({{ event.organizer.email }})</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="{{ url_for('events.list_events') }}" class="px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-lg shadow-sm transition">
+                &larr; All Events
+            </a>
+            {% if current_user.role.value == 'Admin' or event.organizer_id == current_user.id %}
+                <a href="{{ url_for('events.edit_event', event_id=event.id) }}" class="px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-lg shadow-sm transition">
+                    Edit Event
+                </a>
+                {% if event.status.value not in ['Cancelled', 'Completed'] %}
+                    <form method="post" action="{{ url_for('events.cancel_event_route', event_id=event.id) }}" class="inline" onsubmit="return confirm('Are you sure you want to cancel this event? Any active resource allocations will be released.');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="px-3 py-2 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-sm font-semibold rounded-lg shadow-sm transition">
+                            Cancel Event
+                        </button>
+                    </form>
+                {% endif %}
+            {% endif %}
+            {% if event.status.value not in ['Cancelled', 'Completed'] %}
+                <a href="{{ url_for('requests.new_request', event_id=event.id) if 'requests.new_request' in url_for.__globals__.get('current_app').view_functions else '#' }}" class="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    Request Resources
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Event Summary Card -->
+    <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900 mb-4 border-b border-slate-100 pb-3">Event Specifications</h2>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
+            <div>
+                <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Start Time</dt>
+                <dd class="mt-1 font-semibold text-slate-900">{{ event.start_time.strftime('%b %d, %Y') }}</dd>
+                <dd class="text-xs text-slate-500">{{ event.start_time.strftime('%I:%M %p') }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider">End Time</dt>
+                <dd class="mt-1 font-semibold text-slate-900">{{ event.end_time.strftime('%b %d, %Y') }}</dd>
+                <dd class="text-xs text-slate-500">{{ event.end_time.strftime('%I:%M %p') }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Expected Attendance</dt>
+                <dd class="mt-1 font-semibold text-slate-900">{{ event.expected_attendance }} people</dd>
+                <dd class="text-xs text-slate-500">Min. required capacity</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Hosting Entity</dt>
+                <dd class="mt-1 font-semibold text-slate-900">
+                    {% if event.hosting_department %}
+                        {{ event.hosting_department.name }} ({{ event.hosting_department.code }})
+                    {% else %}
+                        Institute Shared Pool
+                    {% endif %}
+                </dd>
+                {% if event.hosting_organization %}
+                    <dd class="text-xs text-indigo-600 font-medium">{{ event.hosting_organization.name }}</dd>
+                {% endif %}
+            </div>
+        </dl>
+    </div>
+
+    <!-- Associated Resource Requests -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+            <div>
+                <h2 class="text-base font-bold text-slate-900">Resource Requests</h2>
+                <p class="text-xs text-slate-500">Equipment, halls, and asset allocation requests for this event</p>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-6 py-3.5">Request ID</th>
+                        <th class="px-6 py-3.5">Requested Window</th>
+                        <th class="px-6 py-3.5">Requested Items</th>
+                        <th class="px-6 py-3.5">Status</th>
+                        <th class="px-6 py-3.5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                    {% for req in event.resource_requests %}
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="px-6 py-4 font-mono text-xs font-semibold text-slate-900">
+                                #REQ-{{ req.id }}
+                            </td>
+                            <td class="px-6 py-4 text-slate-600 text-xs whitespace-nowrap">
+                                <div>{{ req.requested_start.strftime('%b %d, %Y') }}</div>
+                                <div class="text-slate-400">{{ req.requested_start.strftime('%I:%M %p') }} &ndash; {{ req.requested_end.strftime('%I:%M %p') }}</div>
+                            </td>
+                            <td class="px-6 py-4 text-slate-700">
+                                <ul class="space-y-1">
+                                    {% for item in req.items %}
+                                        <li class="text-xs flex items-center space-x-1.5">
+                                            <span class="font-medium text-slate-900">{{ item.resource.name }}</span>
+                                            <span class="text-slate-400">({{ item.resource.type.value }})</span>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {{ render_status_badge(req.status) }}
+                                {% if req.rejection_reason %}
+                                    <div class="text-xs text-rose-600 mt-1 font-medium">{{ req.rejection_reason }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-right whitespace-nowrap space-x-2">
+                                <a href="{{ url_for('requests.detail', request_id=req.id) if 'requests.detail' in url_for.__globals__.get('current_app').view_functions else '#' }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-900">
+                                    View Details
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-8 text-center text-sm text-slate-400">
+                                No resource requests submitted yet for this event.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Active Allocations (Source of Truth) -->
+    {% if event.allocations %}
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-200">
+                <h2 class="text-base font-bold text-slate-900">Confirmed Resource Allocations</h2>
+                <p class="text-xs text-slate-500">Currently booked and locked assets</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                    <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="px-6 py-3.5">Resource</th>
+                            <th class="px-6 py-3.5">Type</th>
+                            <th class="px-6 py-3.5">Allocated Window</th>
+                            <th class="px-6 py-3.5">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 bg-white">
+                        {% for alloc in event.allocations %}
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="px-6 py-4 font-semibold text-slate-900">{{ alloc.resource.name }}</td>
+                                <td class="px-6 py-4 text-slate-600 text-xs">{{ alloc.resource.type.value }}</td>
+                                <td class="px-6 py-4 text-slate-600 text-xs whitespace-nowrap">
+                                    {{ alloc.start_time.strftime('%b %d, %Y %I:%M %p') }} &ndash; {{ alloc.end_time.strftime('%I:%M %p') }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">{{ render_status_badge(alloc.status) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
