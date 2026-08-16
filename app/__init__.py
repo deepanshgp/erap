@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask
+from flask import Flask, render_template
 
 from app.config import config_by_name
 from app.extensions import csrf, db, login_manager, migrate
@@ -22,8 +22,17 @@ def create_app(config_name=None):
     migrate.init_app(app, db)
     csrf.init_app(app)
     login_manager.init_app(app)
+    login_manager.login_view = "auth.login"
 
     from app import models  # noqa: F401
+    from app.models import User
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        try:
+            return db.session.get(User, int(user_id))
+        except (TypeError, ValueError):
+            return None
 
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(events_bp)
@@ -36,5 +45,13 @@ def create_app(config_name=None):
     from app.cli import register_cli
 
     register_cli(app)
+
+    @app.errorhandler(403)
+    def forbidden(error):
+        return render_template("errors/403.html"), 403
+
+    @app.errorhandler(404)
+    def not_found(error):
+        return render_template("errors/404.html"), 404
 
     return app

@@ -6,6 +6,18 @@
     <title>ERAP</title>
 </head>
 <body>
+    {% include "partials/_navbar.html" %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul>
+                {% for category, message in messages %}
+                    <li data-category="{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
     {% block content %}{% endblock %}
 </body>
 </html>

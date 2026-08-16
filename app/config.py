@@ -19,6 +19,7 @@ class DevelopmentConfig(Config):
 class TestingConfig(Config):
     DEBUG = False
     TESTING = True
+    WTF_CSRF_ENABLED = False
 
 
 class ProductionConfig(Config):

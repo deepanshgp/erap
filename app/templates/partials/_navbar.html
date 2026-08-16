@@ -1,0 +1,12 @@
+<nav>
+    <a href="{{ url_for('dashboard.index') }}">ERAP</a>
+    {% if current_user.is_authenticated %}
+        <span>{{ current_user.name }} ({{ current_user.role.value }})</span>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Logout</button>
+        </form>
+    {% else %}
+        <a href="{{ url_for('auth.login') }}">Login</a>
+    {% endif %}
+</nav>
