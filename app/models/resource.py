@@ -37,13 +37,7 @@ class Resource(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(150), nullable=False)
     type = db.Column(
-        SAEnum(
-            ResourceType,
-            values_callable=_enum_values,
-            validate_strings=True,
-            create_constraint=True,
-            name="resource_type",
-        ),
+        db.String(100),
         nullable=False,
     )
     capacity = db.Column(db.Integer, nullable=True)
@@ -61,9 +55,18 @@ class Resource(db.Model):
         nullable=False,
     )
 
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+
     owning_department = db.relationship("Department", back_populates="resources")
     request_items = db.relationship("ResourceRequestItem", back_populates="resource")
     allocations = db.relationship("ResourceAllocation", back_populates="resource")
+
+    @validates("type")
+    def validate_type(self, key, value):
+        if hasattr(value, "value"):
+            return value.value
+        return str(value)
 
     @validates("capacity")
     def validate_capacity(self, key, value):

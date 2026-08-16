@@ -91,15 +91,24 @@ def index():
         else 0.0
     )
 
-    # Utilization breakdown by type
+    # Utilization breakdown by type (base + custom)
+    all_known_types = [t.value for t in ResourceType]
+    existing_resource_types = [
+        row[0] for row in db.session.query(Resource.type).distinct().all() if row[0]
+    ]
+    for et in existing_resource_types:
+        if et not in all_known_types:
+            all_known_types.append(et)
+
     type_breakdown = []
-    for r_type in ResourceType:
-        type_active = Resource.query.filter_by(
-            type=r_type, is_active=True
+    for r_type_name in all_known_types:
+        type_active = Resource.query.filter(
+            Resource.type == r_type_name,
+            Resource.is_active.is_(True),
         ).count()
         type_booked = (
             Resource.query.filter(
-                Resource.type == r_type,
+                Resource.type == r_type_name,
                 Resource.is_active.is_(True),
                 Resource.id.in_(booked_today_ids),
             ).count()
@@ -108,7 +117,7 @@ def index():
         )
         type_breakdown.append(
             {
-                "type": r_type.value,
+                "type": r_type_name,
                 "active": type_active,
                 "booked": type_booked,
                 "percentage": round((type_booked / type_active) * 100, 1)

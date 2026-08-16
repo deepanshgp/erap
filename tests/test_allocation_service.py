@@ -639,9 +639,13 @@ def test_t19_one_approval_step_rejected(app_context, sample_event, other_dept, a
     assert decision_res["status"] == "rejected"
 
     # ResourceRequest must be REJECTED
-    req = ResourceRequest.query.get(res["request_id"])
+    req = db.session.get(ResourceRequest, res["request_id"])
     assert req.status == RequestStatus.REJECTED
     assert req.rejection_reason == "Department conflict"
+
+    # Event status must transition to REJECTED
+    db.session.refresh(sample_event)
+    assert sample_event.status == EventStatus.REJECTED
 
     # No allocations
     assert ResourceAllocation.query.filter_by(status=AllocationStatus.ALLOCATED).count() == 0
@@ -651,7 +655,7 @@ def test_t20_cancellation_releases_resource(app_context, sample_event, sample_de
     """
     T20: Cancellation releases resource (FR-5).
     Allocated request cancelled -> ResourceAllocation.status -> Cancelled;
-    resource immediately bookable again for that slot.
+    Event status transitions back to PENDING; resource immediately bookable again for that slot.
     """
     auditorium = Resource(
         name="Auditorium A",
@@ -665,6 +669,8 @@ def test_t20_cancellation_releases_resource(app_context, sample_event, sample_de
 
     res = validate_and_process_request(sample_event.id, [auditorium.id])
     assert res["status"] == "allocated"
+    db.session.refresh(sample_event)
+    assert sample_event.status == EventStatus.APPROVED
 
     alloc = ResourceAllocation.query.filter_by(resource_id=auditorium.id).first()
     assert alloc.status == AllocationStatus.ALLOCATED
@@ -676,10 +682,57 @@ def test_t20_cancellation_releases_resource(app_context, sample_event, sample_de
     db.session.refresh(alloc)
     assert alloc.status == AllocationStatus.CANCELLED
 
+    # Check event status transitioned from APPROVED to PENDING (so organizer can re-request)
+    db.session.refresh(sample_event)
+    assert sample_event.status == EventStatus.PENDING
+
     # Check resource is immediately bookable
     assert check_resource_availability(
         auditorium.id, sample_event.start_time, sample_event.end_time
     ) is True
+
+
+def test_event_status_with_mixed_allocated_and_pending_requests(app_context, sample_event, sample_dept, other_dept):
+    """
+    When an event has one allocated request and a new request is submitted (pending approval),
+    the event's status goes to PENDING. When the pending request is cancelled, it goes back to APPROVED.
+    """
+    auditorium = Resource(
+        name="Auditorium Mixed",
+        type=ResourceType.AUDITORIUM,
+        capacity=200,
+        is_active=True,
+        owning_department_id=sample_dept.id,
+    )
+    mech_lab = Resource(
+        name="Mech Lab Mixed",
+        type=ResourceType.LABORATORY,
+        capacity=200,
+        is_active=True,
+        owning_department_id=other_dept.id,
+    )
+    db.session.add_all([auditorium, mech_lab])
+    db.session.commit()
+
+    # Request 1: Same dept -> Immediately Allocated -> Event becomes APPROVED
+    res1 = validate_and_process_request(sample_event.id, [auditorium.id])
+    assert res1["status"] == "allocated"
+    db.session.refresh(sample_event)
+    assert sample_event.status == EventStatus.APPROVED
+
+    # Request 2: Cross dept -> Needs approval -> Event goes to PENDING
+    res2 = validate_and_process_request(sample_event.id, [mech_lab.id])
+    assert res2["status"] == "pending_approval"
+    db.session.refresh(sample_event)
+    assert sample_event.status == EventStatus.PENDING
+
+    # Cancel Request 2 -> Only Allocated Request 1 remains -> Event goes back to APPROVED
+    cancel_res2 = cancel_resource_request(res2["request_id"])
+    assert cancel_res2["status"] == "cancelled"
+    db.session.refresh(sample_event)
+    assert sample_event.status == EventStatus.APPROVED
+
+
 
 
 def test_t21_concurrent_double_submit(app_context, sample_event, sample_dept):

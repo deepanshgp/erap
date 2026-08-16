@@ -65,6 +65,9 @@ class Event(db.Model):
         nullable=False,
     )
 
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+
     organizer = db.relationship("User", back_populates="events")
     hosting_department = db.relationship(
         "Department",

@@ -109,7 +109,9 @@
                                     {% for item in req.items %}
                                         <li class="text-xs flex items-center space-x-1.5">
                                             <span class="font-medium text-slate-900">{{ item.resource.name }}</span>
-                                            <span class="text-slate-400">({{ item.resource.type.value }})</span>
+                                            {% if item.resource.type and item.resource.type.value %}
+                                            <span class="text-slate-400 text-[10px] bg-slate-100 px-1.5 py-0.5 rounded">{{ item.resource.type.value }}</span>
+                                            {% endif %}
                                         </li>
                                     {% endfor %}
                                 </ul>

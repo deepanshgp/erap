@@ -304,6 +304,7 @@ def test_qa_items_7_and_8_cross_dept_and_rejection(client, admin_user, sample_us
 
     # Reject step 1 as admin
     login(client, admin_user.email, "admin123")
+    db.session.refresh(req)
     step1 = req.approval_steps[0]
     client.post(
         f"/approvals/{step1.id}/decide",
@@ -364,6 +365,8 @@ def test_qa_item_9_cancel_and_rebook(client, sample_user, sample_dept):
     client.post(f"/requests/{req1.id}/cancel", follow_redirects=True)
     db.session.refresh(req1)
     assert req1.status == RequestStatus.CANCELLED
+    db.session.refresh(event1)
+    assert event1.status == EventStatus.PENDING
 
     # Now Allocate Booking B in the exact same slot -> succeeds
     res_b = client.post(

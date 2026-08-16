@@ -16,6 +16,9 @@
                         {% if current_user.role.value == 'Admin' or current_user.department_id %}
                             <a href="{{ url_for('approvals.dashboard') }}" class="px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">Approvals</a>
                         {% endif %}
+                        {% if current_user.role.value == 'Admin' %}
+                            <a href="{{ url_for('admin.index') }}" class="px-3 py-2 rounded-md text-sm font-medium text-indigo-400 hover:text-indigo-200 hover:bg-slate-800 transition">⚙ Admin</a>
+                        {% endif %}
                     </div>
                 {% endif %}
             </div>

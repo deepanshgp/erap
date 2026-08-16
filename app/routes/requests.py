@@ -65,17 +65,18 @@ def _get_user_organization_choices(user):
 def _get_all_active_resources_by_type():
     resources = Resource.query.filter_by(is_active=True).order_by(Resource.name.asc()).all()
     grouped = {}
-    for t in ResourceType:
-        grouped[t.value] = [
+    for r in resources:
+        t_name = r.type.value if hasattr(r.type, "value") else str(r.type)
+        if t_name not in grouped:
+            grouped[t_name] = []
+        grouped[t_name].append(
             {
                 "id": r.id,
                 "name": r.name,
                 "capacity": r.capacity,
                 "department": r.owning_department.code if r.owning_department else "Shared",
             }
-            for r in resources
-            if r.type == t
-        ]
+        )
     return grouped
 
 
@@ -175,7 +176,7 @@ def submit_request(event_id: int):
         scope_names = []
         for step in result.get("approval_steps", []):
             if step["scope"] == ApprovalScope.OWNING_DEPARTMENT.value:
-                dept = Department.query.get(step["department_id"])
+                dept = db.session.get(Department, step["department_id"])
                 scope_names.append(f"{dept.name} ({dept.code}) Department" if dept else "Owning Department")
             elif step["scope"] == ApprovalScope.INSTITUTE_ADMIN.value:
                 scope_names.append("Institute Admin")

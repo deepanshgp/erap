@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Organization{% else %}New Organization{% endif %} – ERAP{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto space-y-6">
+
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+        {% if is_edit %}Edit Organization{% else %}New Organization{% endif %}
+      </h1>
+      <p class="text-sm text-slate-500 mt-1">Clubs, committees, cells and councils that request event resources.</p>
+    </div>
+    <a href="{{ url_for('admin.index') }}" class="text-sm font-semibold text-slate-600 hover:text-slate-900">
+      &larr; Back to Admin
+    </a>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+    <form method="post" class="space-y-5"
+          action="{{ url_for('admin.update_organization', org_id=org.id) if is_edit else url_for('admin.create_organization') }}"
+          novalidate>
+      {{ form.csrf_token }}
+
+      <div>
+        <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          Organization Name <span class="text-rose-500">*</span>
+        </label>
+        {{ form.name(id="name", class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500", placeholder="e.g. IEEE Student Branch") }}
+      </div>
+
+      <div>
+        <label for="org_type" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          Organization Type <span class="text-rose-500">*</span>
+        </label>
+        {{ form.org_type(id="org_type", class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500") }}
+      </div>
+
+      <div>
+        <label for="parent_department_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          Parent Department
+        </label>
+        {{ form.parent_department_id(id="parent_department_id", class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500") }}
+        <p class="mt-1 text-xs text-slate-400">Optional. The department this organization is affiliated with.</p>
+      </div>
+
+      <div class="flex gap-3 pt-2">
+        {{ form.submit(class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-sm transition cursor-pointer") }}
+        <a href="{{ url_for('admin.index') }}"
+           class="px-5 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold shadow-sm transition">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit User' if is_edit else 'Add New User' }} – Admin – ERAP{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+        {{ 'Edit User' if is_edit else 'Add New User' }}
+      </h1>
+      <p class="text-sm text-slate-500 mt-1">
+        {{ 'Update user credentials, role permissions, and department assignment.' if is_edit else 'Register a new admin or event organizer account.' }}
+      </p>
+    </div>
+    <a href="{{ url_for('admin.index') }}" class="text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+      &larr; Back to Admin Panel
+    </a>
+  </div>
+
+  <!-- Form Card -->
+  <div class="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-sm">
+    <form method="post"
+          action="{{ url_for('admin.update_user', user_id=user.id) if is_edit else url_for('admin.create_user') }}"
+          class="space-y-6"
+          novalidate>
+      {{ form.csrf_token }}
+
+      <!-- Name -->
+      <div>
+        <label for="name" class="block text-sm font-semibold text-slate-700 mb-1">
+          Full Name <span class="text-rose-500">*</span>
+        </label>
+        {{ form.name(class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500" + (" border-rose-300 ring-rose-200 ring-1" if form.name.errors else ""), placeholder="e.g. Dr. Jane Smith or John Doe") }}
+        {% for err in form.name.errors %}
+          <p class="text-xs text-rose-600 mt-1 font-medium">{{ err }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Email -->
+      <div>
+        <label for="email" class="block text-sm font-semibold text-slate-700 mb-1">
+          Email Address <span class="text-rose-500">*</span>
+        </label>
+        {{ form.email(type="email", class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500" + (" border-rose-300 ring-rose-200 ring-1" if form.email.errors else ""), placeholder="e.g. user@erap.edu") }}
+        {% for err in form.email.errors %}
+          <p class="text-xs text-rose-600 mt-1 font-medium">{{ err }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Password -->
+      <div>
+        <label for="password" class="block text-sm font-semibold text-slate-700 mb-1">
+          {{ 'Reset Password' if is_edit else 'Initial Password' }}
+          {% if not is_edit %}<span class="text-rose-500">*</span>{% endif %}
+        </label>
+        {{ form.password(type="password", class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500" + (" border-rose-300 ring-rose-200 ring-1" if form.password.errors else ""), placeholder="••••••••") }}
+        {% if is_edit %}
+          <p class="text-xs text-slate-400 mt-1">Leave empty if you don't want to change the current password.</p>
+        {% else %}
+          <p class="text-xs text-slate-400 mt-1">Must be at least 6 characters.</p>
+        {% endif %}
+        {% for err in form.password.errors %}
+          <p class="text-xs text-rose-600 mt-1 font-medium">{{ err }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Role -->
+      <div>
+        <label for="role" class="block text-sm font-semibold text-slate-700 mb-1">
+          Role <span class="text-rose-500">*</span>
+        </label>
+        {{ form.role(class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500" + (" border-rose-300 ring-rose-200 ring-1" if form.role.errors else "")) }}
+        <p class="text-xs text-slate-400 mt-1">
+          <strong>Admin:</strong> Complete system management and bypass capabilities.<br>
+          <strong>Organizer:</strong> Can submit resource requests, manage hosted events, and review department-scoped approvals.
+        </p>
+        {% for err in form.role.errors %}
+          <p class="text-xs text-rose-600 mt-1 font-medium">{{ err }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Department Assignment -->
+      <div>
+        <label for="department_id" class="block text-sm font-semibold text-slate-700 mb-1">
+          Department Assignment
+        </label>
+        {{ form.department_id(class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500") }}
+        <p class="text-xs text-slate-400 mt-1">
+          Assigning a department gives the user authority to act on departmental approvals for owned resources. Select "— None —" for institute-wide or non-affiliated users.
+        </p>
+        {% for err in form.department_id.errors %}
+          <p class="text-xs text-rose-600 mt-1 font-medium">{{ err }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+        <a href="{{ url_for('admin.index') }}"
+           class="px-4 py-2 border border-slate-300 text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-50 transition">
+          Cancel
+        </a>
+        <button type="submit"
+                class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-lg shadow-sm transition">
+          {{ 'Update User' if is_edit else 'Create User' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

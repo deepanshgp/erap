@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Department{% else %}New Department{% endif %} – ERAP{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto space-y-6">
+
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+        {% if is_edit %}Edit Department{% else %}New Department{% endif %}
+      </h1>
+      <p class="text-sm text-slate-500 mt-1">Departments own resources and host events.</p>
+    </div>
+    <a href="{{ url_for('admin.index') }}" class="text-sm font-semibold text-slate-600 hover:text-slate-900">
+      &larr; Back to Admin
+    </a>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+    <form method="post" class="space-y-5"
+          action="{{ url_for('admin.update_department', dept_id=dept.id) if is_edit else url_for('admin.create_department') }}"
+          novalidate>
+      {{ form.csrf_token }}
+
+      <div>
+        <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          Department Name <span class="text-rose-500">*</span>
+        </label>
+        {{ form.name(id="name", class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500", placeholder="e.g. Computer Science & Engineering") }}
+      </div>
+
+      <div>
+        <label for="code" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          Department Code <span class="text-rose-500">*</span>
+        </label>
+        {{ form.code(id="code", class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500 font-mono", placeholder="e.g. CSE") }}
+        <p class="mt-1 text-xs text-slate-400">Short abbreviation shown in tables (auto-uppercased).</p>
+      </div>
+
+      <div class="flex gap-3 pt-2">
+        {{ form.submit(class="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition cursor-pointer") }}
+        <a href="{{ url_for('admin.index') }}"
+           class="px-5 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold shadow-sm transition">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

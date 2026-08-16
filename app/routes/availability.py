@@ -54,13 +54,17 @@ def checker():
 
     day_start = datetime.combine(target_date, time(8, 0))  # 8:00 AM
     day_end = datetime.combine(target_date, time(20, 0))  # 8:00 PM
-
-    all_types = [t.value for t in ResourceType]
     active_resources = (
         Resource.query.filter_by(is_active=True)
         .order_by(Resource.name.asc())
         .all()
     )
+    # Only show categories in the filter dropdown that have active resources available
+    active_types_set = {
+        r.type.value if hasattr(r.type, "value") else str(r.type)
+        for r in active_resources
+    }
+    all_types = sorted(list(active_types_set))
 
     selected_resource = None
     if resource_id:

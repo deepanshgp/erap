@@ -104,7 +104,7 @@ def test_duplicate_resource_name_and_type_raises_integrity_error(app_context):
     db.session.execute(
         db.insert(Resource).values(
             name="Main Projector",
-            type=ResourceType.PROJECTOR,
+            type=ResourceType.PROJECTOR.value,
             capacity=None,
             is_active=True,
         )
@@ -114,7 +114,7 @@ def test_duplicate_resource_name_and_type_raises_integrity_error(app_context):
     assert_integrity_error(
         db.insert(Resource).values(
             name="Main Projector",
-            type=ResourceType.PROJECTOR,
+            type=ResourceType.PROJECTOR.value,
             capacity=None,
             is_active=True,
         )

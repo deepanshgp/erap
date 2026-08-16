@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Resource Type{% else %}New Resource Type{% endif %} – ERAP{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto space-y-6">
+
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+        {% if is_edit %}Edit Resource Type{% else %}New Resource Type{% endif %}
+      </h1>
+      <p class="text-sm text-slate-500 mt-1">Create a custom category for resources beyond the built-in types.</p>
+    </div>
+    <a href="{{ url_for('admin.index') }}" class="text-sm font-semibold text-slate-600 hover:text-slate-900">
+      &larr; Back to Admin
+    </a>
+  </div>
+
+  <!-- Built-in types notice -->
+  <div class="bg-indigo-50 border border-indigo-200 rounded-lg px-5 py-4">
+    <p class="text-xs text-indigo-700 font-semibold uppercase tracking-wider mb-2">Built-in types (cannot be removed)</p>
+    <div class="flex flex-wrap gap-2">
+      {% for t in ['Auditorium', 'Laboratory', 'Projector', 'Microphone', 'Camera', 'Computer'] %}
+      <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-600 text-xs font-mono">{{ t }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+    <form method="post" class="space-y-5"
+          action="{{ url_for('admin.update_resource_type', ct_id=ct.id) if is_edit else url_for('admin.create_resource_type') }}"
+          novalidate>
+      {{ form.csrf_token }}
+
+      <div>
+        <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          Type Name <span class="text-rose-500">*</span>
+        </label>
+        {{ form.name(id="name", class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500 font-mono", placeholder="e.g. Drone, VR Headset, Smart Board") }}
+        <p class="mt-1 text-xs text-slate-400">This will appear in the resource type dropdown when adding resources.</p>
+      </div>
+
+      <div>
+        <label for="description" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          Description
+        </label>
+        {{ form.description(id="description", class="w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500", placeholder="Optional description of this resource category") }}
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+        <label class="flex items-start gap-3 cursor-pointer">
+          {{ form.is_capacity_exempt(id="is_capacity_exempt", class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500") }}
+          <div>
+            <span class="text-sm font-semibold text-slate-800">Capacity Exempt</span>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Check this for portable/AV equipment (like projectors, cameras) that don't have a fixed headcount capacity.
+              Resources of exempt types won't prompt for a capacity value.
+            </p>
+          </div>
+        </label>
+      </div>
+
+      <div class="flex gap-3 pt-2">
+        {{ form.submit(class="px-5 py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold shadow-sm transition cursor-pointer") }}
+        <a href="{{ url_for('admin.index') }}"
+           class="px-5 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold shadow-sm transition">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

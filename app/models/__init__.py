@@ -1,5 +1,6 @@
 from app.models.allocation import AllocationStatus, ResourceAllocation
 from app.models.approval import ApprovalScope, ApprovalStatus, ApprovalStep
+from app.models.custom_type import CustomResourceType
 from app.models.department import (
     Department,
     Organization,
@@ -18,6 +19,7 @@ __all__ = [
     "ApprovalScope",
     "ApprovalStatus",
     "ApprovalStep",
+    "CustomResourceType",
     "Department",
     "Event",
     "EventStatus",

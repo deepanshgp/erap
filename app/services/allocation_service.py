@@ -163,6 +163,48 @@ def _build_required_approval_steps(
 
 
 # ---------------------------------------------------------------------------
+# Event status synchronization helper
+# ---------------------------------------------------------------------------
+
+
+def recompute_event_status(event: Event) -> None:
+    """
+    Recomputes and syncs an event's overall status based on its resource requests:
+    - If event is CANCELLED or COMPLETED, do not override.
+    - If any request is PENDING, event status is PENDING (awaiting approvals/allocations).
+    - Else if any request is ALLOCATED, event status is APPROVED (all active requests confirmed).
+    - Else if any request is REJECTED, event status is REJECTED.
+    - Else if any request is CANCELLED, event status is PENDING (back to pending so user can re-request).
+    - Else (no requests), leave as DRAFT or PENDING.
+    """
+    if not event or event.status in (EventStatus.CANCELLED, EventStatus.COMPLETED):
+        return
+
+    # Flush any pending changes to the DB so the re-queried statuses are current,
+    # then expire the cached relationship so SQLAlchemy re-reads from the DB.
+    db.session.flush()
+    db.session.expire(event, ["resource_requests"])
+
+    reqs = event.resource_requests
+    if not reqs:
+        return
+
+    has_pending = any(r.status == RequestStatus.PENDING for r in reqs)
+    has_allocated = any(r.status == RequestStatus.ALLOCATED for r in reqs)
+    has_rejected = any(r.status == RequestStatus.REJECTED for r in reqs)
+    has_cancelled = any(r.status == RequestStatus.CANCELLED for r in reqs)
+
+    if has_pending:
+        event.status = EventStatus.PENDING
+    elif has_allocated:
+        event.status = EventStatus.APPROVED
+    elif has_rejected:
+        event.status = EventStatus.REJECTED
+    elif has_cancelled:
+        event.status = EventStatus.PENDING
+
+
+# ---------------------------------------------------------------------------
 # FR-3: Atomic allocation engine
 # ---------------------------------------------------------------------------
 
@@ -228,21 +270,30 @@ def _attempt_allocation(resource_request: ResourceRequest) -> dict:
                 raise ValueError("allocation_failed")
 
         resource_request.status = RequestStatus.ALLOCATED
+        resource_request.rejection_reason = None
+        for step in resource_request.approval_steps:
+            if step.status == ApprovalStatus.PENDING:
+                step.status = ApprovalStatus.APPROVED
+                step.decided_at = datetime.now(timezone.utc)
+        if resource_request.event:
+            recompute_event_status(resource_request.event)
         db.session.commit()
         return {"success": True, "request_id": resource_request.id, "failures": []}
 
+
     except ValueError:
-        db.session.rollback()  # rolls back to before the savepoint attempt
+        # Re-fetch / reset items to REJECTED so Python in-memory objects match the rollback
+        for item in items:
+            item.status = RequestStatus.REJECTED
         resource_request.status = RequestStatus.REJECTED
         resource_request.rejection_reason = "; ".join(
             r for f in failures for r in f["reasons"]
         )
-        db.session.add(resource_request)
         db.session.commit()
 
         alternatives = {}
         for f in failures:
-            failed_resource = Resource.query.get(f["resource_id"])
+            failed_resource = db.session.get(Resource, f["resource_id"])
             alternatives[f["resource_id"]] = find_alternative_resources(
                 resource_type=failed_resource.type,
                 required_capacity=resource_request.event.expected_attendance,
@@ -295,7 +346,7 @@ def validate_and_process_request(
     status: "pending_approval" -> awaiting ApprovalStep(s), see `approval_steps`
     status: "rejected" -> see `failures` / `alternatives`
     """
-    event = Event.query.get(event_id)
+    event = db.session.get(Event, event_id)
     if event is None:
         return {"status": "error", "message": f"Event {event_id} not found."}
 
@@ -327,7 +378,7 @@ def validate_and_process_request(
     if pre_failures:
         alternatives = {
             f["resource_id"]: find_alternative_resources(
-                resource_type=Resource.query.get(f["resource_id"]).type,
+                resource_type=db.session.get(Resource, f["resource_id"]).type,
                 required_capacity=event.expected_attendance,
                 start_time=window_start,
                 end_time=window_end,
@@ -366,6 +417,7 @@ def validate_and_process_request(
     # --- Determine required approvals (FR-5, departmental logic) -------
     steps = _build_required_approval_steps(resource_request, event, resources)
     db.session.add_all(steps)
+    recompute_event_status(event)
     db.session.commit()
 
     needs_department_signoff = any(
@@ -405,7 +457,7 @@ def approve_step(
     """`decision` is 'approved' or 'rejected'. Rejecting any single step
     rejects the whole ResourceRequest; approving the last pending step
     triggers allocation via the same atomic engine used everywhere else."""
-    step = ApprovalStep.query.get(approval_step_id)
+    step = db.session.get(ApprovalStep, approval_step_id)
     if step is None:
         return {"status": "error", "message": "Approval step not found."}
 
@@ -420,6 +472,8 @@ def approve_step(
     if step.status == ApprovalStatus.REJECTED:
         resource_request.status = RequestStatus.REJECTED
         resource_request.rejection_reason = comments or "Rejected at approval step."
+        if resource_request.event:
+            recompute_event_status(resource_request.event)
         db.session.commit()
         return {"status": "rejected", "request_id": resource_request.id}
 
@@ -443,7 +497,7 @@ def approve_step(
 def cancel_resource_request(resource_request_id: int) -> dict:
     """Cancels a request and releases every resource it holds. Pure
     status updates — no rows deleted, full audit trail preserved."""
-    resource_request = ResourceRequest.query.get(resource_request_id)
+    resource_request = db.session.get(ResourceRequest, resource_request_id)
     if resource_request is None:
         return {"status": "error", "message": "Request not found."}
 
@@ -453,24 +507,33 @@ def cancel_resource_request(resource_request_id: int) -> dict:
         if item.allocation is not None:
             item.allocation.status = AllocationStatus.CANCELLED  # <- release
 
+    if resource_request.event:
+        recompute_event_status(resource_request.event)
+
     db.session.commit()
     return {"status": "cancelled", "request_id": resource_request.id}
+
 
 
 def cancel_event(event_id: int) -> dict:
     """Flips Event.status to Cancelled, and if the event has an Allocated
     ResourceRequest, delegates the resource release to the existing
     cancel_resource_request() rather than reimplementing release logic."""
-    event = Event.query.get(event_id)
+    event = db.session.get(Event, event_id)
     if event is None:
         return {"status": "error", "message": f"Event {event_id} not found."}
 
     event.status = EventStatus.CANCELLED
 
-    # If the event has an Allocated ResourceRequest, delegate release
+    # If the event has an Allocated or Pending ResourceRequest, delegate release
     for req in event.resource_requests:
-        if req.status == RequestStatus.ALLOCATED:
-            cancel_resource_request(req.id)
+        if req.status in (RequestStatus.ALLOCATED, RequestStatus.PENDING):
+            for item in req.items:
+                item.status = RequestStatus.CANCELLED
+                if item.allocation is not None:
+                    item.allocation.status = AllocationStatus.CANCELLED
+            req.status = RequestStatus.CANCELLED
 
     db.session.commit()
     return {"status": "cancelled", "event_id": event.id}
+

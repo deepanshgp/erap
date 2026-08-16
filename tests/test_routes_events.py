@@ -181,6 +181,6 @@ def test_cancel_event_flips_status_without_deleting_row(client, sample_user, sam
     assert res_cancel.status_code == 200
 
     # Assert row still exists in DB, but status is Cancelled
-    event_in_db = Event.query.get(sample_event.id)
+    event_in_db = db.session.get(Event, sample_event.id)
     assert event_in_db is not None
     assert event_in_db.status == EventStatus.CANCELLED

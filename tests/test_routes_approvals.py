@@ -173,8 +173,12 @@ def test_reject_one_step_of_multi_step_approval(
     assert req.status == RequestStatus.REJECTED
     assert "maintenance" in req.rejection_reason
 
+    db.session.refresh(event)
+    assert event.status == EventStatus.REJECTED
+
     # Zero allocations
     assert ResourceAllocation.query.filter_by(resource_id=mech_lab.id).count() == 0
+
 
 
 def test_non_admin_unauthorized_scope_gets_403_on_decide(

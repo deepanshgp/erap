@@ -1,0 +1,11 @@
+[tool.pyright]
+include = ["app", "tests"]
+exclude = ["**/__pycache__", "venv"]
+reportCallIssue = "none"
+reportGeneralTypeIssues = "none"
+reportArgumentType = "none"
+reportOptionalMemberAccess = "none"
+reportAttributeAccessIssue = "none"
+
+[tool.pylance]
+typeCheckingMode = "basic"

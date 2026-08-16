@@ -98,7 +98,7 @@ def test_create_resource_rejects_duplicate_name_and_type_with_flash(client, admi
         follow_redirects=True,
     )
     assert res1.status_code == 200
-    assert Resource.query.filter_by(name="Central Projector 1", type=ResourceType.PROJECTOR).count() == 1
+    assert Resource.query.filter_by(name="Central Projector 1", type=ResourceType.PROJECTOR.value).count() == 1
 
     # Second creation with duplicate (name, type) -> must flash error, not raise 500
     res2 = client.post(
@@ -114,7 +114,7 @@ def test_create_resource_rejects_duplicate_name_and_type_with_flash(client, admi
     assert res2.status_code == 200
     content2 = res2.get_data(as_text=True)
     assert "already exists" in content2
-    assert Resource.query.filter_by(name="Central Projector 1", type=ResourceType.PROJECTOR).count() == 1
+    assert Resource.query.filter_by(name="Central Projector 1", type=ResourceType.PROJECTOR.value).count() == 1
 
 
 def test_capacity_exempt_types_saved_as_none_capacity(client, admin_user):

@@ -82,12 +82,13 @@
         const capacityGroup = document.getElementById('capacity-group');
         const capacityInput = document.getElementById('capacity-input');
 
-        const exemptTypes = ['Projector', 'Microphone', 'Camera'];
+        const exemptTypes = JSON.parse('{{ (exempt_types | default(["Projector", "Microphone", "Camera"])) | tojson | safe }}');
 
         function updateCapacityVisibility() {
             if (!typeSelect || !capacityGroup) return;
             const selectedType = typeSelect.value;
-            if (exemptTypes.includes(selectedType)) {
+            const isExempt = exemptTypes.some(t => t.toLowerCase() === selectedType.toLowerCase());
+            if (isExempt) {
                 capacityGroup.style.display = 'none';
                 if (capacityInput) {
                     capacityInput.value = '';

@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel – ERAP{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+  <!-- Page Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Admin Panel</h1>
+      <p class="text-sm text-slate-500 mt-1">Manage users, departments, organizations, and custom resource types.</p>
+    </div>
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold uppercase tracking-wider">
+      ⚙ Admin Only
+    </span>
+  </div>
+
+  <!-- ─── Users ─────────────────────────────────────────── -->
+  <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-base font-semibold text-slate-800">User Accounts</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Manage administrators, event organizers, and department access.</p>
+      </div>
+      <a href="{{ url_for('admin.new_user') }}"
+         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition">
+        + Add User
+      </a>
+    </div>
+
+    {% if users %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Name & Email</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Role</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Department</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Created</th>
+            <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for u in users %}
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-6 py-3">
+              <div class="font-medium text-slate-900">{{ u.name }}</div>
+              <div class="text-xs text-slate-500 font-mono">{{ u.email }}</div>
+            </td>
+            <td class="px-6 py-3">
+              {% if u.role.value == 'Admin' %}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">
+                  Admin
+                </span>
+              {% else %}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
+                  Organizer
+                </span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-3 text-slate-600">
+              {% if u.department %}
+                <span class="font-medium text-slate-800">{{ u.department.name }}</span>
+                <span class="text-xs text-slate-400 font-mono">({{ u.department.code }})</span>
+              {% else %}
+                <span class="text-slate-400 italic">None (Institute-wide)</span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-3 text-slate-400 text-xs">{{ u.created_at.strftime('%b %d, %Y') if u.created_at else '—' }}</td>
+            <td class="px-6 py-3 text-right">
+              <div class="inline-flex items-center space-x-3">
+                <a href="{{ url_for('admin.edit_user', user_id=u.id) }}"
+                   class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">Edit</a>
+                {% if current_user.id != u.id %}
+                  <form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}" class="inline" onsubmit="return confirm('Are you sure you want to delete user \'{{ u.name }}\'?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="text-xs font-semibold text-rose-600 hover:text-rose-800 transition">Delete</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="px-6 py-10 text-center text-sm text-slate-400">No users found.</div>
+    {% endif %}
+  </section>
+
+  <!-- ─── Departments ──────────────────────────────────── -->
+  <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-base font-semibold text-slate-800">Departments</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Academic/admin units that own resources and host events.</p>
+      </div>
+      <a href="{{ url_for('admin.new_department') }}"
+         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition">
+        + Add Department
+      </a>
+    </div>
+
+    {% if departments %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Name</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Code</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Resources</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Users</th>
+            <th class="px-6 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for dept in departments %}
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-6 py-3 font-medium text-slate-800">{{ dept.name }}</td>
+            <td class="px-6 py-3 font-mono text-indigo-600 text-xs bg-indigo-50 rounded">{{ dept.code }}</td>
+            <td class="px-6 py-3 text-slate-500">{{ dept.resources | length }}</td>
+            <td class="px-6 py-3 text-slate-500">{{ dept.users | length }}</td>
+            <td class="px-6 py-3 text-right">
+              <a href="{{ url_for('admin.edit_department', dept_id=dept.id) }}"
+                 class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">Edit</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="px-6 py-10 text-center text-sm text-slate-400">No departments yet. Add one above.</div>
+    {% endif %}
+  </section>
+
+  <!-- ─── Organizations ────────────────────────────────── -->
+  <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-base font-semibold text-slate-800">Organizations</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Clubs, committees, cells, and councils that can request resources.</p>
+      </div>
+      <a href="{{ url_for('admin.new_organization') }}"
+         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-sm transition">
+        + Add Organization
+      </a>
+    </div>
+
+    {% if organizations %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Name</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Type</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Parent Dept</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Members</th>
+            <th class="px-6 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for org in organizations %}
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-6 py-3 font-medium text-slate-800">{{ org.name }}</td>
+            <td class="px-6 py-3">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">
+                {{ org.org_type.value }}
+              </span>
+            </td>
+            <td class="px-6 py-3 text-slate-500">{{ org.parent_department.name if org.parent_department else '—' }}</td>
+            <td class="px-6 py-3 text-slate-500">{{ org.memberships | length }}</td>
+            <td class="px-6 py-3 text-right">
+              <a href="{{ url_for('admin.edit_organization', org_id=org.id) }}"
+                 class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">Edit</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="px-6 py-10 text-center text-sm text-slate-400">No organizations yet. Add one above.</div>
+    {% endif %}
+  </section>
+
+  <!-- ─── Custom Resource Types ─────────────────────────── -->
+  <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-base font-semibold text-slate-800">Resource Types</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Add new resource categories beyond the built-in types (Auditorium, Lab, Projector…).</p>
+      </div>
+      <a href="{{ url_for('admin.new_resource_type') }}"
+         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold shadow-sm transition">
+        + Add Resource Type
+      </a>
+    </div>
+
+    <!-- Built-in types banner -->
+    <div class="px-6 py-3 bg-slate-50 border-b border-slate-100 flex flex-wrap gap-2 items-center">
+      <span class="text-xs text-slate-500 font-medium mr-1">Built-in types:</span>
+      {% for t in ['Auditorium', 'Laboratory', 'Projector', 'Microphone', 'Camera', 'Computer'] %}
+      <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 text-xs font-mono">{{ t }}</span>
+      {% endfor %}
+    </div>
+
+    {% if custom_types %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Name</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Description</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Capacity Exempt</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Created</th>
+            <th class="px-6 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for ct in custom_types %}
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-6 py-3 font-medium text-slate-800 font-mono">{{ ct.name }}</td>
+            <td class="px-6 py-3 text-slate-500">{{ ct.description or '—' }}</td>
+            <td class="px-6 py-3">
+              {% if ct.is_capacity_exempt %}
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">Yes (exempt)</span>
+              {% else %}
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">No</span>
+              {% endif %}
+            </td>
+            <td class="px-6 py-3 text-slate-400 text-xs">{{ ct.created_at.strftime('%b %d, %Y') }}</td>
+            <td class="px-6 py-3 text-right">
+              <a href="{{ url_for('admin.edit_resource_type', ct_id=ct.id) }}"
+                 class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">Edit</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="px-6 py-10 text-center text-sm text-slate-400">No custom resource types yet. Click "+ Add Resource Type" to create one.</div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

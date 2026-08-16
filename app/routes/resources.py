@@ -16,6 +16,7 @@ from app.extensions import db
 from app.forms import ResourceForm
 from app.models import (
     AllocationStatus,
+    CustomResourceType,
     Department,
     Resource,
     ResourceAllocation,
@@ -33,6 +34,14 @@ CAPACITY_EXEMPT_TYPES = {
 }
 
 
+def _get_exempt_types():
+    exempt = set(CAPACITY_EXEMPT_TYPES)
+    custom_exempt = CustomResourceType.query.filter_by(is_capacity_exempt=True).all()
+    for ct in custom_exempt:
+        exempt.add(ct.name)
+    return list(exempt)
+
+
 def _get_department_choices():
     departments = Department.query.order_by(Department.name.asc()).all()
     return [(0, "Shared / institute pool")] + [
@@ -41,16 +50,28 @@ def _get_department_choices():
 
 
 def _get_type_choices():
-    return [(t.value, t.value) for t in ResourceType]
+    # Base types
+    types = [t.value for t in ResourceType]
+    # Custom types
+    custom_types = [ct.name for ct in CustomResourceType.query.order_by(CustomResourceType.name.asc()).all()]
+    for ct in custom_types:
+        if ct not in types:
+            types.append(ct)
+    return [(t, t) for t in types]
 
 
 def _parse_resource_type(type_val):
     if isinstance(type_val, ResourceType):
-        return type_val
+        return type_val.value
+    type_str = str(type_val).strip()
     for t in ResourceType:
-        if t.value.lower() == str(type_val).lower():
-            return t
-    raise ValueError(f"Invalid resource type: {type_val}")
+        if t.value.lower() == type_str.lower():
+            return t.value
+    # Check custom types
+    custom = CustomResourceType.query.filter(db.func.lower(CustomResourceType.name) == type_str.lower()).first()
+    if custom:
+        return custom.name
+    return type_str
 
 
 # Route 9: GET /resources
@@ -98,7 +119,13 @@ def new_resource():
     form = ResourceForm()
     form.type.choices = _get_type_choices()
     form.owning_department_id.choices = _get_department_choices()
-    return render_template("resources/form.html", form=form, is_edit=False, resource=None)
+    return render_template(
+        "resources/form.html",
+        form=form,
+        is_edit=False,
+        resource=None,
+        exempt_types=_get_exempt_types(),
+    )
 
 
 # Route 11: POST /resources/new
@@ -112,12 +139,20 @@ def create_resource():
     if form.validate_on_submit():
         try:
             r_type = _parse_resource_type(form.type.data)
-            # Capacity is None for capacity-exempt types
-            capacity = None if r_type.value in CAPACITY_EXEMPT_TYPES else form.capacity.data
+            type_str = r_type.value if hasattr(r_type, "value") else str(r_type)
+            
+            # Check capacity exemption
+            is_exempt = type_str in CAPACITY_EXEMPT_TYPES
+            if not is_exempt:
+                custom_ct = CustomResourceType.query.filter(db.func.lower(CustomResourceType.name) == type_str.lower()).first()
+                if custom_ct and custom_ct.is_capacity_exempt:
+                    is_exempt = True
+
+            capacity = None if is_exempt else form.capacity.data
 
             resource = Resource(
                 name=form.name.data.strip(),
-                type=r_type,
+                type=type_str,
                 capacity=capacity,
                 owning_department_id=form.owning_department_id.data or None,
                 is_active=form.is_active.data,
@@ -140,7 +175,13 @@ def create_resource():
             for error in errors:
                 flash(error, "error")
 
-    return render_template("resources/form.html", form=form, is_edit=False, resource=None), 200
+    return render_template(
+        "resources/form.html",
+        form=form,
+        is_edit=False,
+        resource=None,
+        exempt_types=_get_exempt_types(),
+    ), 200
 
 
 # Route 12: GET /resources/<int:resource_id>/edit
@@ -151,13 +192,17 @@ def edit_resource(resource_id: int):
     form = ResourceForm(obj=resource)
     form.type.choices = _get_type_choices()
     form.owning_department_id.choices = _get_department_choices()
-    form.type.data = resource.type.value
+    form.type.data = resource.type.value if hasattr(resource.type, "value") else str(resource.type)
 
     if resource.owning_department_id:
         form.owning_department_id.data = resource.owning_department_id
 
     return render_template(
-        "resources/form.html", form=form, is_edit=True, resource=resource
+        "resources/form.html",
+        form=form,
+        is_edit=True,
+        resource=resource,
+        exempt_types=_get_exempt_types(),
     )
 
 
@@ -173,10 +218,18 @@ def update_resource(resource_id: int):
     if form.validate_on_submit():
         try:
             r_type = _parse_resource_type(form.type.data)
-            capacity = None if r_type.value in CAPACITY_EXEMPT_TYPES else form.capacity.data
+            type_str = r_type.value if hasattr(r_type, "value") else str(r_type)
+
+            is_exempt = type_str in CAPACITY_EXEMPT_TYPES
+            if not is_exempt:
+                custom_ct = CustomResourceType.query.filter(db.func.lower(CustomResourceType.name) == type_str.lower()).first()
+                if custom_ct and custom_ct.is_capacity_exempt:
+                    is_exempt = True
+
+            capacity = None if is_exempt else form.capacity.data
 
             resource.name = form.name.data.strip()
-            resource.type = r_type
+            resource.type = type_str
             resource.capacity = capacity
             resource.owning_department_id = form.owning_department_id.data or None
             resource.is_active = form.is_active.data
@@ -198,7 +251,11 @@ def update_resource(resource_id: int):
                 flash(error, "error")
 
     return render_template(
-        "resources/form.html", form=form, is_edit=True, resource=resource
+        "resources/form.html",
+        form=form,
+        is_edit=True,
+        resource=resource,
+        exempt_types=_get_exempt_types(),
     ), 200
 
 
@@ -218,18 +275,26 @@ def toggle_active(resource_id: int):
 @resources_bp.get("/by-type/<string:resource_type>")
 @login_required
 def by_type(resource_type: str):
-    r_type = None
+    matched_type_str = None
     for t in ResourceType:
         if t.value.lower() == resource_type.lower():
-            r_type = t
+            matched_type_str = t.value
             break
 
-    if not r_type:
-        return jsonify({"error": "Invalid resource type", "resources": []}), 400
+    if not matched_type_str:
+        custom_t = CustomResourceType.query.filter(
+            db.func.lower(CustomResourceType.name) == resource_type.lower()
+        ).first()
+        if custom_t:
+            matched_type_str = custom_t.name
+
+    if not matched_type_str:
+        # Fallback to direct string match
+        matched_type_str = resource_type
 
     resources = (
         Resource.query.filter(
-            Resource.type == r_type,
+            db.func.lower(Resource.type) == matched_type_str.lower(),
             Resource.is_active.is_(True),
         )
         .order_by(Resource.name.asc())
@@ -242,7 +307,7 @@ def by_type(resource_type: str):
                 {
                     "id": r.id,
                     "name": r.name,
-                    "type": r.type.value,
+                    "type": r.type.value if hasattr(r.type, "value") else str(r.type),
                     "capacity": r.capacity,
                     "department": r.owning_department.code if r.owning_department else "Shared",
                 }

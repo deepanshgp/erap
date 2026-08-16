@@ -5,6 +5,7 @@ from werkzeug.exceptions import HTTPException
 
 from app.config import config_by_name
 from app.extensions import csrf, db, login_manager, migrate
+from app.routes.admin import admin_bp
 from app.routes.approvals import approvals_bp
 from app.routes.auth import auth_bp
 from app.routes.availability import availability_bp
@@ -35,6 +36,7 @@ def create_app(config_name=None):
         except (TypeError, ValueError):
             return None
 
+    app.register_blueprint(admin_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(events_bp)
     app.register_blueprint(resources_bp)
@@ -46,6 +48,14 @@ def create_app(config_name=None):
     from app.cli import register_cli
 
     register_cli(app)
+
+    @app.after_request
+    def add_header(response):
+        # Prevent browser back/forward cache from displaying stale authenticated views after logout
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+        return response
 
     @app.template_filter("reject_key")
     def reject_key(d, key):
