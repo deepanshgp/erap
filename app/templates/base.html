@@ -182,72 +182,11 @@
     <!-- ── Main panel ──────────────────────────────────────── -->
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden" style="background:var(--bg-primary);">
 
-        <!-- Top bar -->
-        <header class="flex-shrink-0 h-14 flex items-center justify-between px-6 gap-4 z-10"
-                style="background:var(--bg-card); border-bottom:1px solid var(--border-color);">
-            <!-- Search -->
-            <div class="relative flex-1 max-w-xs hidden sm:block">
-                <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                     style="color:var(--text-muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-                <input id="topbar-search" type="text" placeholder="Search events, resources…"
-                       class="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg transition"
-                       style="background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary);"
-                       onfocus="this.style.borderColor='var(--primary-red)';this.style.boxShadow='0 0 0 3px rgba(158,27,27,0.12)'"
-                       onblur="this.style.borderColor='var(--border-color)';this.style.boxShadow='none'">
-            </div>
-
-            <!-- Right cluster -->
-            {% if current_user.is_authenticated %}
-            <div class="flex items-center gap-2">
-                <!-- Notifications bell -->
-                <a href="{{ url_for('approvals.dashboard') }}"
-                   title="Approvals queue"
-                   class="relative p-2 rounded-lg transition"
-                   style="color:var(--text-muted);"
-                   onmouseover="this.style.color='var(--primary-red)';this.style.background='var(--primary-red-light)'"
-                   onmouseout="this.style.color='var(--text-muted)';this.style.background='transparent'">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                    </svg>
-                </a>
-
-                <div class="w-px h-5 mx-1" style="background:var(--border-color);"></div>
-
-                <!-- User avatar + name -->
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0 shadow"
-                         style="background:linear-gradient(135deg,var(--primary-red),#c0392b);">
-                        {{ current_user.name[0].upper() }}
-                    </div>
-                    <div class="hidden md:block leading-tight">
-                        <div class="text-sm font-semibold" style="color:var(--text-primary);">{{ current_user.name.split()[0] }}</div>
-                        <div class="text-xs font-medium"
-                             style="color:{% if current_user.role.value == 'Admin' %}var(--primary-red){% else %}var(--color-success){% endif %};">
-                            {% if current_user.role.value == 'Admin' %}Administrator{% else %}Organizer{% endif %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% else %}
-            <a href="{{ url_for('auth.login') }}" class="btn-primary">Log In</a>
-            {% endif %}
-        </header>
-
         <!-- Scrollable content area -->
         <main class="flex-1 overflow-auto p-6 lg:p-8" style="background:var(--bg-primary);">
             {% include "partials/_flash_messages.html" %}
             {% block content %}{% endblock %}
         </main>
-
-        <!-- Footer -->
-        <footer class="flex-shrink-0 border-t px-6 py-3 flex items-center justify-between text-xs"
-                style="background:var(--bg-card); border-color:var(--border-color); color:var(--text-muted);">
-            <span>&copy; 2026 ERAP — College Event Resource Allocation</span>
-            <span class="font-mono" style="color:var(--border-color);">Production-Grade Resource &amp; Schedule Engine</span>
-        </footer>
     </div>
 
 </div>

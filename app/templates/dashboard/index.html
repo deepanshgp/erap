@@ -7,22 +7,23 @@
 <div class="space-y-6">
 
   {# ══ Page header ═══════════════════════════════════════════ #}
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 anim-fade-up">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 anim-fade-up">
     <div>
       <h1 class="text-2xl font-bold tracking-tight" style="color:var(--text-primary);">Operations Dashboard</h1>
-      <p class="text-sm mt-0.5" style="color:var(--text-muted);">Resource allocation metrics, approval queues &amp; event overview.</p>
+      <p class="text-sm mt-0.5" style="color:var(--text-muted);">Resource allocation metrics, approval queues &amp;
+        event overview.</p>
     </div>
     <div class="flex items-center gap-2.5">
       <a href="{{ url_for('availability.checker') }}" class="btn-secondary">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
         Check Availability
       </a>
       <a href="{{ url_for('events.new_event') }}" class="btn-primary">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
         Create Event
       </a>
@@ -33,77 +34,103 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
 
     {# Total Events #}
-    <div class="stat-card bg-white rounded-2xl p-5 border shadow-sm anim-fade-up stagger-1" style="border-color:var(--border-color);">
+    <div class="stat-card bg-white rounded-2xl p-5 border shadow-sm anim-fade-up stagger-1"
+      style="border-color:var(--border-color);">
       <div class="flex items-center justify-between mb-4">
-        <span class="text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Total Events</span>
+        <span class="text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Total
+          Events</span>
         <span class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-              style="background:linear-gradient(135deg,var(--primary-red-light),#fecaca);">
+          style="background:linear-gradient(135deg,var(--primary-red-light),#fecaca);">
           <svg class="w-5 h-5" style="color:var(--primary-red);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
         </span>
       </div>
       <div class="text-3xl font-extrabold tracking-tight" style="color:var(--text-primary);">{{ total_events }}</div>
       <div class="mt-1.5 text-xs font-medium flex items-center gap-1" style="color:var(--color-success);">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
         </svg>
         {{ upcoming_events_count }} upcoming
       </div>
     </div>
 
     {# Pending Requests #}
-    <div class="stat-card bg-white rounded-2xl p-5 border shadow-sm anim-fade-up stagger-2" style="border-color:var(--border-color);">
+    <div class="stat-card bg-white rounded-2xl p-5 border shadow-sm anim-fade-up stagger-2"
+      style="border-color:var(--border-color);">
       <div class="flex items-center justify-between mb-4">
-        <span class="text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Pending Requests</span>
+        <span class="text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Pending
+          Requests</span>
         <span class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-              style="background:linear-gradient(135deg,var(--accent-gold-light),#fde68a);">
+          style="background:linear-gradient(135deg,var(--accent-gold-light),#fde68a);">
           <svg class="w-5 h-5" style="color:var(--accent-gold);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         </span>
       </div>
-      <div class="text-3xl font-extrabold tracking-tight" style="color:var(--text-primary);">{{ pending_requests_count }}</div>
+      <div class="text-3xl font-extrabold tracking-tight" style="color:var(--text-primary);">{{ pending_requests_count
+        }}</div>
       <div class="mt-1.5 text-xs font-medium" style="color:var(--text-muted);">Awaiting allocation</div>
     </div>
 
     {# Pending Approvals #}
-    <div class="stat-card bg-white rounded-2xl p-5 border shadow-sm anim-fade-up stagger-3" style="border-color:var(--border-color);">
+    <div class="stat-card bg-white rounded-2xl p-5 border shadow-sm anim-fade-up stagger-3"
+      style="border-color:var(--border-color);">
       <div class="flex items-center justify-between mb-4">
-        <span class="text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Pending Approvals</span>
+        <span class="text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Pending
+          Approvals</span>
         <span class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-              style="background:linear-gradient(135deg,var(--primary-red-light),#fecaca);">
+          style="background:linear-gradient(135deg,var(--primary-red-light),#fecaca);">
           <svg class="w-5 h-5" style="color:var(--primary-red);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
         </span>
       </div>
-      <div class="text-3xl font-extrabold tracking-tight" style="color:var(--text-primary);">{{ pending_approvals_count }}</div>
+      <div class="text-3xl font-extrabold tracking-tight" style="color:var(--text-primary);">{{ pending_approvals_count
+        }}</div>
       <div class="mt-1.5">
-        <a href="{{ url_for('approvals.dashboard') }}"
-           class="text-xs font-semibold transition"
-           style="color:var(--primary-red);"
-           onmouseover="this.style.color='var(--primary-red-hover)'"
-           onmouseout="this.style.color='var(--primary-red)'">View queue &rarr;</a>
+        <a href="{{ url_for('approvals.dashboard') }}" class="text-xs font-semibold transition"
+          style="color:var(--primary-red);" onmouseover="this.style.color='var(--primary-red-hover)'"
+          onmouseout="this.style.color='var(--primary-red)'">View queue &rarr;</a>
       </div>
     </div>
 
+    {# Active Venues / Resources (NEW METRIC CARD) #}
+    <div class="stat-card bg-white rounded-2xl p-5 border shadow-sm anim-fade-up stagger-4"
+      style="border-color:var(--border-color);">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Active
+          Venues</span>
+        <span class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+          style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);">
+          <svg class="w-5 h-5" style="color:#0284c7;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+        </span>
+      </div>
+      <div class="text-3xl font-extrabold tracking-tight" style="color:var(--text-primary);">{{
+        active_venues_count|default(active_resources_count|default(0)) }}</div>
+      <div class="mt-1.5 text-xs font-medium" style="color:var(--text-muted);">Resources assigned</div>
+    </div>
 
   </div>
 
-
   {# ══ Event status ══════════════════════════════════════════ #}
-  <div class="bg-white rounded-2xl border shadow-sm p-6 anim-fade-up stagger-2" style="border-color:var(--border-color);">
+  <div class="bg-white rounded-2xl border shadow-sm p-6 anim-fade-up stagger-2"
+    style="border-color:var(--border-color);">
     <div class="mb-5">
       <h2 class="text-sm font-bold" style="color:var(--text-primary);">Event Status</h2>
       <p class="text-xs mt-0.5" style="color:var(--text-muted);">Distribution across all events</p>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+    {# Updated grid-cols to 5 columns so the 5 status cards span 100% width evenly #}
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
       {% for st, count in events_by_status.items() %}
-      <div class="flex flex-col items-center justify-center px-3 py-4 rounded-xl text-center" style="background:var(--bg-primary);border:1px solid var(--border-color);">
+      <div class="flex flex-col items-center justify-center px-3 py-4 rounded-xl text-center"
+        style="background:var(--bg-primary);border:1px solid var(--border-color);">
         {{ render_status_badge(st) }}
         <span class="text-2xl font-extrabold mt-2" style="color:var(--text-primary);">{{ count }}</span>
       </div>
@@ -114,49 +141,52 @@
   </div>
 
   {# ══ Recent events table ═══════════════════════════════════ #}
-  <div class="bg-white rounded-2xl border shadow-sm overflow-hidden anim-fade-up stagger-4" style="border-color:var(--border-color);">
+  <div class="bg-white rounded-2xl border shadow-sm overflow-hidden anim-fade-up stagger-4"
+    style="border-color:var(--border-color);">
     <div class="px-6 py-4 flex items-center justify-between" style="border-bottom:1px solid var(--border-color);">
       <div>
         <h2 class="text-sm font-bold" style="color:var(--text-primary);">Recent Events</h2>
         <p class="text-xs mt-0.5" style="color:var(--text-muted);">Most recently registered college events</p>
       </div>
-      <a href="{{ url_for('events.list_events') }}"
-         class="text-xs font-semibold transition"
-         style="color:var(--primary-red);"
-         onmouseover="this.style.color='var(--primary-red-hover)'"
-         onmouseout="this.style.color='var(--primary-red)'">View all &rarr;</a>
+      <a href="{{ url_for('events.list_events') }}" class="text-xs font-semibold transition"
+        style="color:var(--primary-red);" onmouseover="this.style.color='var(--primary-red-hover)'"
+        onmouseout="this.style.color='var(--primary-red)'">View all &rarr;</a>
     </div>
 
     <div class="overflow-x-auto">
       <table class="min-w-full text-sm">
         <thead>
           <tr class="bg-white border-b" style="border-color:var(--border-color);">
-            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);background:var(--bg-primary);">Event</th>
-            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);background:var(--bg-primary);">Organizer</th>
-            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);background:var(--bg-primary);">Dept</th>
-            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);background:var(--bg-primary);">Schedule</th>
-            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);background:var(--bg-primary);">Attendance</th>
-            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);background:var(--bg-primary);">Status</th>
-            <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted);background:var(--bg-primary);">Actions</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider"
+              style="color:var(--text-muted);background:var(--bg-primary);">Event</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider"
+              style="color:var(--text-muted);background:var(--bg-primary);">Organizer</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider"
+              style="color:var(--text-muted);background:var(--bg-primary);">Dept</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider"
+              style="color:var(--text-muted);background:var(--bg-primary);">Schedule</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider"
+              style="color:var(--text-muted);background:var(--bg-primary);">Attendance</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider"
+              style="color:var(--text-muted);background:var(--bg-primary);">Status</th>
+            <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider"
+              style="color:var(--text-muted);background:var(--bg-primary);">Actions</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
           {% for ev in recent_events %}
           <tr class="transition-colors" style="border-bottom:1px solid var(--border-color);"
-              onmouseover="this.style.background='var(--primary-red-light)'"
-              onmouseout="this.style.background=''">
+            onmouseover="this.style.background='var(--primary-red-light)'" onmouseout="this.style.background=''">
             <td class="px-6 py-4">
               <div class="flex items-center gap-3">
-                {# Coloured initial avatar #}
-                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-                     style="background:linear-gradient(135deg,var(--primary-red),#c0392b);">
+                <div
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
+                  style="background:linear-gradient(135deg,var(--primary-red),#c0392b);">
                   {{ ev.name[0].upper() }}
                 </div>
-                <a href="{{ url_for('events.detail', event_id=ev.id) }}"
-                   class="font-semibold transition"
-                   style="color:var(--text-primary);"
-                   onmouseover="this.style.color='var(--primary-red)'"
-                   onmouseout="this.style.color='var(--text-primary)'">
+                <a href="{{ url_for('events.detail', event_id=ev.id) }}" class="font-semibold transition"
+                  style="color:var(--text-primary);" onmouseover="this.style.color='var(--primary-red)'"
+                  onmouseout="this.style.color='var(--text-primary)'">
                   {{ ev.name }}
                 </a>
               </div>
@@ -173,23 +203,20 @@
             </td>
             <td class="px-6 py-4 text-xs text-slate-500 whitespace-nowrap">
               {{ ev.start_time.strftime('%b %d, %Y') }}<br>
-              <span class="text-slate-400">{{ ev.start_time.strftime('%I:%M %p') }} – {{ ev.end_time.strftime('%I:%M %p') }}</span>
+              <span class="text-slate-400">{{ ev.start_time.strftime('%I:%M %p') }} – {{ ev.end_time.strftime('%I:%M
+                %p') }}</span>
             </td>
             <td class="px-6 py-4 text-slate-500 whitespace-nowrap">{{ ev.expected_attendance }}</td>
             <td class="px-6 py-4 whitespace-nowrap">{{ render_status_badge(ev.status) }}</td>
             <td class="px-6 py-4 text-right whitespace-nowrap">
               <div class="inline-flex items-center gap-3">
-                <a href="{{ url_for('events.detail', event_id=ev.id) }}"
-                   class="text-xs font-semibold transition"
-                   style="color:var(--primary-red);"
-                   onmouseover="this.style.color='var(--primary-red-hover)'"
-                   onmouseout="this.style.color='var(--primary-red)'">View</a>
+                <a href="{{ url_for('events.detail', event_id=ev.id) }}" class="text-xs font-semibold transition"
+                  style="color:var(--primary-red);" onmouseover="this.style.color='var(--primary-red-hover)'"
+                  onmouseout="this.style.color='var(--primary-red)'">View</a>
                 {% if current_user.role.value == 'Admin' or ev.organizer_id == current_user.id %}
-                <a href="{{ url_for('events.edit_event', event_id=ev.id) }}"
-                   class="text-xs font-semibold transition"
-                   style="color:var(--text-muted);"
-                   onmouseover="this.style.color='var(--text-primary)'"
-                   onmouseout="this.style.color='var(--text-muted)'">Edit</a>
+                <a href="{{ url_for('events.edit_event', event_id=ev.id) }}" class="text-xs font-semibold transition"
+                  style="color:var(--text-muted);" onmouseover="this.style.color='var(--text-primary)'"
+                  onmouseout="this.style.color='var(--text-muted)'">Edit</a>
                 {% endif %}
               </div>
             </td>
@@ -201,10 +228,11 @@
                 <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center">
                   <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                 </div>
-                <p class="text-sm text-slate-400">No events yet — <a href="{{ url_for('events.new_event') }}" class="text-indigo-600 hover:underline font-semibold">Create your first event</a></p>
+                <p class="text-sm text-slate-400">No events yet — <a href="{{ url_for('events.new_event') }}"
+                    class="text-indigo-600 hover:underline font-semibold">Create your first event</a></p>
               </div>
             </td>
           </tr>
