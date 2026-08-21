@@ -1,30 +1,56 @@
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-        <div class="space-y-3 mb-6">
-            {% for category, message in messages %}
-                {% set alert_classes = "bg-sky-50 text-sky-800 border-sky-200" %}
-                {% if category == "success" %}
-                    {% set alert_classes = "bg-emerald-50 text-emerald-800 border-emerald-300" %}
-                {% elif category in ["error", "danger"] %}
-                    {% set alert_classes = "bg-rose-50 text-rose-800 border-rose-300" %}
-                {% elif category in ["warning", "warn"] %}
-                    {% set alert_classes = "bg-amber-50 text-amber-800 border-amber-300" %}
-                {% endif %}
-                <div class="flex items-center justify-between p-4 border rounded-lg shadow-sm {{ alert_classes }}" role="alert">
-                    <div class="flex items-center space-x-3">
-                        {% if category == "success" %}
-                            <svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        {% elif category in ["error", "danger"] %}
-                            <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                        {% elif category in ["warning", "warn"] %}
-                            <svg class="w-5 h-5 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                        {% else %}
-                            <svg class="w-5 h-5 text-sky-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        {% endif %}
-                        <span class="text-sm font-medium">{{ message }}</span>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
+    <div class="space-y-2.5 mb-6">
+        {% for category, message in messages %}
+
+            {# ── Resolve colors per category ── #}
+            {% if category == 'success' %}
+                {% set bdr = 'var(--color-success)' %}
+                {% set bg  = 'var(--color-success-light)' %}
+                {% set txt = '#065f46' %}
+                {% set icn = 'var(--color-success)' %}
+                {% set icon_path = 'M5 13l4 4L19 7' %}
+            {% elif category in ['error', 'danger'] %}
+                {% set bdr = 'var(--primary-red)' %}
+                {% set bg  = 'var(--primary-red-light)' %}
+                {% set txt = 'var(--primary-red-hover)' %}
+                {% set icn = 'var(--primary-red)' %}
+                {% set icon_path = 'M6 18L18 6M6 6l12 12' %}
+            {% elif category in ['warning', 'warn'] %}
+                {% set bdr = 'var(--accent-gold)' %}
+                {% set bg  = 'var(--accent-gold-light)' %}
+                {% set txt = 'var(--color-warning)' %}
+                {% set icn = 'var(--accent-gold)' %}
+                {% set icon_path = 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z' %}
+            {% else %}
+                {% set bdr = 'var(--primary-navy)' %}
+                {% set bg  = 'var(--primary-navy-light)' %}
+                {% set txt = '#1e3a5f' %}
+                {% set icn = 'var(--primary-navy)' %}
+                {% set icon_path = 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' %}
+            {% endif %}
+
+            <div class="flash-msg flex items-start gap-3 px-4 py-3.5 rounded-xl shadow-sm anim-toast"
+                 style="background:{{ bg }}; border-left: 4px solid {{ bdr }};"
+                 role="alert">
+                <svg class="flex-shrink-0 mt-0.5" style="color:{{ icn }};width:18px;height:18px;"
+                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ icon_path }}"/>
+                </svg>
+                <span class="text-sm font-medium flex-1" style="color:{{ txt }};">{{ message }}</span>
+                <button type="button"
+                        onclick="this.closest('.flash-msg').style.opacity='0';setTimeout(()=>this.closest('.flash-msg').remove(),200)"
+                        class="flex-shrink-0 ml-1 p-0.5 rounded transition"
+                        style="color:{{ icn }};opacity:0.6;"
+                        onmouseover="this.style.opacity='1'"
+                        onmouseout="this.style.opacity='0.6'">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+        {% endfor %}
+    </div>
     {% endif %}
 {% endwith %}

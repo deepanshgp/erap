@@ -1,55 +1,144 @@
-<nav class="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
-            <div class="flex items-center space-x-8">
-                <a href="{{ url_for('dashboard.index') }}" class="flex items-center space-x-3">
-                    <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-blue-400 to-indigo-300 bg-clip-text text-transparent">ERAP</span>
-                    <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono border border-slate-700">College Ops</span>
-                </a>
+<!-- ═══════════════════════════════════════════════════════
+     ERAP Sidebar Navigation
+     Fixed dark sidebar — Polaris-inspired layout
+     ═══════════════════════════════════════════════════════ -->
+<aside class="w-60 flex-shrink-0 flex flex-col overflow-hidden z-20" style="background:var(--primary-navy);">
 
-                {% if current_user.is_authenticated %}
-                    <div class="hidden md:flex space-x-1">
-                        <a href="{{ url_for('dashboard.index') }}" class="px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">Dashboard</a>
-                        <a href="{{ url_for('events.list_events') }}" class="px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">Events</a>
-                        <a href="{{ url_for('resources.list_resources') }}" class="px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">Resources</a>
-                        <a href="{{ url_for('availability.checker') }}" class="px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">Availability</a>
-                        {% if current_user.role.value == 'Admin' or current_user.department_id %}
-                            <a href="{{ url_for('approvals.dashboard') }}" class="px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">Approvals</a>
-                        {% endif %}
-                        {% if current_user.role.value == 'Admin' %}
-                            <a href="{{ url_for('admin.index') }}" class="px-3 py-2 rounded-md text-sm font-medium text-indigo-400 hover:text-indigo-200 hover:bg-slate-800 transition">⚙ Admin</a>
-                        {% endif %}
-                    </div>
-                {% endif %}
-            </div>
-
-            <div class="flex items-center space-x-4">
-                {% if current_user.is_authenticated %}
-                    <div class="flex items-center space-x-3">
-                        <div class="text-right hidden sm:block">
-                            <div class="text-sm font-semibold text-slate-200">{{ current_user.name }}</div>
-                            <div class="text-xs text-slate-400">
-                                {% if current_user.role.value == 'Admin' %}
-                                    <span class="text-indigo-400 font-medium">Administrator</span>
-                                {% else %}
-                                    <span class="text-emerald-400 font-medium">Organizer</span>
-                                    {% if current_user.department %}
-                                        &bull; {{ current_user.department.code }}
-                                    {% endif %}
-                                {% endif %}
-                            </div>
-                        </div>
-                        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
-                                Logout
-                            </button>
-                        </form>
-                    </div>
-                {% else %}
-                    <a href="{{ url_for('auth.login') }}" class="px-4 py-2 rounded-md text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-sm">Log In</a>
-                {% endif %}
-            </div>
+    <!-- Logo block -->
+    <div class="flex items-center gap-3 px-5 py-[18px] border-b" style="border-color:rgba(255,255,255,0.06);">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg"
+             style="background: linear-gradient(135deg,var(--primary-red),#7f1212);">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            </svg>
+        </div>
+        <div class="leading-tight">
+            <div class="text-white font-bold text-sm tracking-tight">ERAP</div>
+            <div class="text-xs" style="color:#4b5563;">College Ops Platform</div>
         </div>
     </div>
-</nav>
+
+    {% if current_user.is_authenticated %}
+
+    <!-- Nav links -->
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
+
+        <!-- MAIN section -->
+        <div class="text-xs font-semibold uppercase tracking-widest px-3 pb-2 pt-1" style="color:#4b5e76;letter-spacing:.1em;">Main</div>
+
+        <a href="{{ url_for('dashboard.index') }}"
+           class="snav {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+            <svg class="snav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('events.list_events') }}"
+           class="snav {% if request.endpoint and request.endpoint.startswith('events.') %}active{% endif %}">
+            <svg class="snav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            Events
+        </a>
+
+        <a href="{{ url_for('resources.list_resources') }}"
+           class="snav {% if request.endpoint and request.endpoint.startswith('resources.') %}active{% endif %}">
+            <svg class="snav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+            </svg>
+            Resources
+        </a>
+
+        <a href="{{ url_for('availability.checker') }}"
+           class="snav {% if request.endpoint and request.endpoint.startswith('availability.') %}active{% endif %}">
+            <svg class="snav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Availability
+        </a>
+
+        {% if current_user.role.value == 'Admin' or current_user.department_id %}
+        <a href="{{ url_for('approvals.dashboard') }}"
+           class="snav {% if request.endpoint and request.endpoint.startswith('approvals.') %}active{% endif %}">
+            <svg class="snav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+            Approvals
+        </a>
+        {% endif %}
+
+        {% if current_user.role.value == 'Admin' %}
+        <!-- ADMIN section -->
+        <div class="text-xs font-semibold uppercase tracking-widest px-3 pb-2 pt-5" style="color:#4b5e76;letter-spacing:.1em;">Admin</div>
+
+        <a href="{{ url_for('admin.index') }}"
+           class="snav {% if request.endpoint and request.endpoint.startswith('admin.') %}active{% endif %}">
+            <svg class="snav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            Admin Panel
+        </a>
+        {% endif %}
+
+    </nav>
+
+    <!-- User footer -->
+    <div class="flex-shrink-0 p-4" style="border-top:1px solid rgba(255,255,255,0.06);">
+        <div class="flex items-center gap-3">
+            <!-- Avatar -->
+            <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0 shadow"
+                 style="background: linear-gradient(135deg,var(--primary-red),#c0392b);">
+                {{ current_user.name[0].upper() }}
+            </div>
+            <!-- Name + role -->
+            <div class="flex-1 min-w-0 leading-tight">
+                <div class="text-sm font-semibold truncate" style="color:#e2e8f0;">{{ current_user.name }}</div>
+                <div class="text-xs truncate"
+                     style="color:{% if current_user.role.value == 'Admin' %}var(--accent-gold){% else %}#34d399{% endif %};">
+                    {% if current_user.role.value == 'Admin' %}
+                        Administrator
+                    {% else %}
+                        Organizer{% if current_user.department %} &middot; {{ current_user.department.code }}{% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            <!-- Logout icon button -->
+            <form method="post" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" title="Sign out"
+                        class="p-1.5 rounded-lg transition"
+                        style="color:#64748b;"
+                        onmouseover="this.style.color='var(--primary-red)';this.style.background='var(--primary-red-alpha)'"
+                        onmouseout="this.style.color='#64748b';this.style.background='transparent'">
+                    <svg style="width:15px;height:15px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% else %}
+
+    <!-- Unauthenticated: just show login CTA -->
+    <div class="flex-1 flex flex-col items-center justify-end p-5">
+        <p class="text-xs text-center mb-4" style="color:#4b5e76;">Sign in to manage college events and resources.</p>
+        <a href="{{ url_for('auth.login') }}"
+           class="w-full px-4 py-2.5 text-sm font-semibold text-white text-center rounded-xl transition"
+           style="background: linear-gradient(135deg,var(--primary-red),#7f1212);">
+            Log In
+        </a>
+    </div>
+
+    {% endif %}
+</aside>
