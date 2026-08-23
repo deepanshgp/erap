@@ -97,6 +97,9 @@
                         {% set fail_reasons = failures_by_id.get(selected_rid, []) %}
                         {% set alt_list = alternatives.get(selected_rid, []) %}
 
+                        {% set initial_res = initial_resources_by_id.get(selected_rid) if selected_rid else None %}
+                        {% set initial_res_type = initial_res.type if initial_res else '' %}
+
                         <div class="resource-row border rounded-xl p-4 transition {{ 'border-rose-300 bg-rose-50/40 ring-1 ring-rose-200' if is_failed else 'border-slate-200 bg-slate-50/50' }}" data-row-index="{{ loop.index0 }}">
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                                 <!-- Type Selector -->
@@ -105,7 +108,7 @@
                                     <select class="resource-type-select w-full rounded-lg border-slate-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500">
                                         <option value="">-- Select Type --</option>
                                         {% for t in resource_types %}
-                                            <option value="{{ t }}">{{ t }}</option>
+                                            <option value="{{ t }}" {{ 'selected' if initial_res_type == t else '' }}>{{ t }}</option>
                                         {% endfor %}
                                     </select>
                                 </div>
@@ -144,7 +147,7 @@
                                                     {% for alt in alt_list %}
                                                         <button type="button" class="swap-alternative-chip inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition"
                                                             data-resource-id="{{ alt.id }}"
-                                                            data-resource-type="{{ alt.type.value }}">
+                                                            data-resource-type="{{ alt.type }}">
                                                             <svg class="w-3 h-3 mr-1 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                                                             Swap to {{ alt.name }} {% if alt.capacity %}(Cap: {{ alt.capacity }}){% endif %}
                                                         </button>

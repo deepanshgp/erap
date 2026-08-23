@@ -119,15 +119,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (typeSelect && targetType) {
                 typeSelect.value = targetType;
+                // If direct value assignment didn't match (e.g. casing), search case-insensitively
+                if (!typeSelect.value) {
+                    for (let opt of typeSelect.options) {
+                        if (opt.value.toLowerCase() === targetType.toLowerCase()) {
+                            typeSelect.value = opt.value;
+                            break;
+                        }
+                    }
+                }
             }
 
             if (typeSelect && resourceSelect) {
                 await populateResourceSelect(typeSelect, resourceSelect, targetResId);
-                resourceSelect.value = targetResId;
+                resourceSelect.value = String(targetResId);
+                resourceSelect.dispatchEvent(new Event('change', { bubbles: true }));
             }
 
             // Remove failed highlight and error feedback on this row
-            targetRow.classList.remove('border-rose-300', 'bg-rose-50/30');
+            targetRow.classList.remove('border-rose-300', 'bg-rose-50/40', 'ring-1', 'ring-rose-200');
             targetRow.classList.add('border-emerald-300', 'bg-emerald-50/20');
             const feedback = targetRow.querySelector('.row-failure-feedback');
             if (feedback) {

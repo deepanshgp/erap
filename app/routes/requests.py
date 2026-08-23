@@ -93,16 +93,18 @@ def new_request(event_id: int):
     form.on_behalf_of_organization_id.choices = _get_user_organization_choices(current_user)
 
     active_resources_by_type = _get_all_active_resources_by_type()
+    resource_types = list(active_resources_by_type.keys()) or [t.value for t in ResourceType]
 
     return render_template(
         "requests/new.html",
         event=event,
         form=form,
-        resource_types=[t.value for t in ResourceType],
+        resource_types=resource_types,
         active_resources_by_type=active_resources_by_type,
         failures=[],
         alternatives={},
         initial_selected_resource_ids=[],
+        initial_resources_by_id={},
     )
 
 
@@ -192,17 +194,30 @@ def submit_request(event_id: int):
         # Flash summary message
         flash("Some requested resources could not be allocated. Review alternatives below.", "error")
         active_resources_by_type = _get_all_active_resources_by_type()
+        resource_types = list(active_resources_by_type.keys()) or [t.value for t in ResourceType]
+
+        # Map initial resource details so template can preselect category
+        initial_resources = Resource.query.filter(Resource.id.in_(requested_resource_ids)).all()
+        initial_resources_by_id = {
+            r.id: {
+                "id": r.id,
+                "name": r.name,
+                "type": r.type.value if hasattr(r.type, "value") else str(r.type),
+            }
+            for r in initial_resources
+        }
 
         return (
             render_template(
                 "requests/new.html",
                 event=event,
                 form=form,
-                resource_types=[t.value for t in ResourceType],
+                resource_types=resource_types,
                 active_resources_by_type=active_resources_by_type,
                 failures=failures,
                 alternatives=alternatives,
                 initial_selected_resource_ids=requested_resource_ids,
+                initial_resources_by_id=initial_resources_by_id,
             ),
             200,
         )
