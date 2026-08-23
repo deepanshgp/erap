@@ -5,9 +5,22 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def _database_url():
+    """Return a SQLAlchemy-compatible DATABASE_URL.
+
+    Render (and Heroku) set DATABASE_URL with the ``postgres://`` scheme,
+    but SQLAlchemy 1.4+ requires ``postgresql://``.  This helper silently
+    rewrites the prefix so the app works out of the box on Render.
+    """
+    url = os.getenv("DATABASE_URL", "sqlite:///erap.db")
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
+    return url
+
+
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key")
-    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///erap.db")
+    SQLALCHEMY_DATABASE_URI = _database_url()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     PROPAGATE_EXCEPTIONS = False
 
@@ -27,6 +40,27 @@ class TestingConfig(Config):
 class ProductionConfig(Config):
     DEBUG = False
     PROPAGATE_EXCEPTIONS = False
+
+    # Fail fast if SECRET_KEY was not explicitly configured
+    SECRET_KEY = os.environ.get("SECRET_KEY")
+    if not SECRET_KEY:
+        raise RuntimeError(
+            "SECRET_KEY environment variable is required in production. "
+            "Generate one with: python -c \"import secrets; print(secrets.token_hex(32))\""
+        )
+
+    # Secure cookie defaults for production behind HTTPS
+    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+
+    # PostgreSQL connection-pool tuning (sensible defaults for Render free/starter)
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+        "pool_size": 5,
+        "max_overflow": 10,
+    }
 
 
 config_by_name = {
