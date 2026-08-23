@@ -2,7 +2,7 @@
 
 ERAP is a production-grade, multi-role web platform designed for academic institutions to manage, schedule, and allocate campus resources (auditoriums, labs, audio-visual kits, computing equipment) conflict-free with deterministic multi-step approval workflows.
 
-Built with **Flask**, **SQLAlchemy**, and **PostgreSQL** (SQLite for local development), ERAP is deployed on [Render](https://render.com) and features a modern, responsive UI with real-time search, filtering, and client-side interactivity.
+Built with **Flask**, **SQLAlchemy**, and **PostgreSQL** (SQLite for local development), ERAP is deployed on [Render]([https://erap-2kin.onrender.com]) and features a modern, responsive UI with real-time search, filtering, and client-side interactivity.
 
 ---
 
