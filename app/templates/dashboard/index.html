@@ -126,8 +126,8 @@
       <h2 class="text-sm font-bold" style="color:var(--text-primary);">Event Status</h2>
       <p class="text-xs mt-0.5" style="color:var(--text-muted);">Distribution across all events</p>
     </div>
-    {# Updated grid-cols to 5 columns so the 5 status cards span 100% width evenly #}
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+    {# Updated grid-cols to 6 columns so the 6 status cards span 100% width evenly #}
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
       {% for st, count in events_by_status.items() %}
       <div class="flex flex-col items-center justify-center px-3 py-4 rounded-xl text-center"
         style="background:var(--bg-primary);border:1px solid var(--border-color);">
