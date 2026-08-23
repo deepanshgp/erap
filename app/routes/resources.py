@@ -104,11 +104,15 @@ def list_resources():
     )
     resources_with_future_bookings = {row[0] for row in future_allocations}
 
+    # Collect distinct type values for the filter dropdown
+    type_choices = sorted({r.type for r in resources})
+
     return render_template(
         "resources/list.html",
         resources=resources,
         resources_with_future_bookings=resources_with_future_bookings,
         is_admin=is_admin,
+        type_choices=type_choices,
     )
 
 

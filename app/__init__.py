@@ -18,7 +18,12 @@ from app.routes.resources import resources_bp
 def create_app(config_name=None):
     app = Flask(__name__)
     config_key = config_name or os.getenv("FLASK_ENV", "development")
-    app.config.from_object(config_by_name[config_key])
+    config_cls = config_by_name[config_key]
+    app.config.from_object(config_cls)
+
+    # Run config-specific startup validation (e.g. ProductionConfig.init_app)
+    if hasattr(config_cls, "init_app"):
+        config_cls.init_app(app)
 
     db.init_app(app)
     migrate.init_app(app, db)

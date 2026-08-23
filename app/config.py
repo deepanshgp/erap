@@ -41,14 +41,6 @@ class ProductionConfig(Config):
     DEBUG = False
     PROPAGATE_EXCEPTIONS = False
 
-    # Fail fast if SECRET_KEY was not explicitly configured
-    SECRET_KEY = os.environ.get("SECRET_KEY")
-    if not SECRET_KEY:
-        raise RuntimeError(
-            "SECRET_KEY environment variable is required in production. "
-            "Generate one with: python -c \"import secrets; print(secrets.token_hex(32))\""
-        )
-
     # Secure cookie defaults for production behind HTTPS
     SESSION_COOKIE_SECURE = True
     SESSION_COOKIE_HTTPONLY = True
@@ -62,9 +54,19 @@ class ProductionConfig(Config):
         "max_overflow": 10,
     }
 
+    @staticmethod
+    def init_app(app):
+        """Validate required production settings at startup."""
+        if not app.config.get("SECRET_KEY"):
+            raise RuntimeError(
+                "SECRET_KEY environment variable is required in production. "
+                'Generate one with: python -c "import secrets; print(secrets.token_hex(32))"'
+            )
+
 
 config_by_name = {
     "development": DevelopmentConfig,
     "testing": TestingConfig,
     "production": ProductionConfig,
 }
+

@@ -18,10 +18,49 @@
         {% endif %}
     </div>
 
+    <!-- Search & Filter Bar -->
+    <div class="flex flex-col sm:flex-row gap-3">
+        <!-- Search -->
+        <div class="relative flex-1">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/>
+            </svg>
+            <input
+                type="text"
+                id="resource-search"
+                placeholder="Search resources by name…"
+                class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition"
+            >
+        </div>
+
+        <!-- Type Filter -->
+        <select
+            id="resource-type-filter"
+            class="px-4 py-2.5 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition min-w-[180px]"
+        >
+            <option value="">All Types</option>
+            {% for type_name in type_choices %}
+                <option value="{{ type_name }}">{{ type_name }}</option>
+            {% endfor %}
+        </select>
+
+        <!-- Status Filter -->
+        {% if is_admin %}
+        <select
+            id="resource-status-filter"
+            class="px-4 py-2.5 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition min-w-[140px]"
+        >
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+        </select>
+        {% endif %}
+    </div>
+
     <!-- Resources Table -->
     <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-sm" id="resources-table">
                 <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     <tr>
                         <th class="px-6 py-3.5">Resource Name</th>
@@ -36,13 +75,16 @@
                 </thead>
                 <tbody class="divide-y divide-slate-200 bg-white">
                     {% for res in resources %}
-                        <tr class="hover:bg-slate-50/80 transition {{ 'opacity-60 bg-slate-50/50' if not res.is_active else '' }}">
+                        <tr class="resource-row hover:bg-slate-50/80 transition {{ 'opacity-60 bg-slate-50/50' if not res.is_active else '' }}"
+                            data-name="{{ res.name | lower }}"
+                            data-type="{{ res.type }}"
+                            data-status="{{ 'active' if res.is_active else 'inactive' }}">
                             <td class="px-6 py-4 font-semibold text-slate-900 whitespace-nowrap">
                                 {{ res.name }}
                             </td>
                             <td class="px-6 py-4 text-slate-600 whitespace-nowrap">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">
-                                    {{ res.type.value }}
+                                    {{ res.type }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-slate-600 whitespace-nowrap font-mono text-xs">
@@ -91,7 +133,7 @@
                             {% endif %}
                         </tr>
                     {% else %}
-                        <tr>
+                        <tr id="empty-row">
                             <td colspan="{{ 6 if is_admin else 5 }}" class="px-6 py-12 text-center text-sm text-slate-400">
                                 No resources found.
                             </td>
@@ -100,6 +142,55 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- No results message (hidden by default, shown by JS) -->
+        <div id="no-filter-results" class="hidden px-6 py-12 text-center text-sm text-slate-400">
+            No resources match your search.
+        </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+(function() {
+    const searchInput  = document.getElementById('resource-search');
+    const typeFilter   = document.getElementById('resource-type-filter');
+    const statusFilter = document.getElementById('resource-status-filter');
+    const rows         = document.querySelectorAll('.resource-row');
+    const noResults    = document.getElementById('no-filter-results');
+
+    function applyFilters() {
+        const query  = (searchInput ? searchInput.value : '').toLowerCase().trim();
+        const type   = (typeFilter  ? typeFilter.value  : '');
+        const status = (statusFilter ? statusFilter.value : '');
+        let visible  = 0;
+
+        rows.forEach(function(row) {
+            const name       = row.getAttribute('data-name') || '';
+            const rowType    = row.getAttribute('data-type') || '';
+            const rowStatus  = row.getAttribute('data-status') || '';
+
+            const matchName   = !query  || name.includes(query);
+            const matchType   = !type   || rowType === type;
+            const matchStatus = !status || rowStatus === status;
+
+            if (matchName && matchType && matchStatus) {
+                row.style.display = '';
+                visible++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        if (noResults) {
+            noResults.classList.toggle('hidden', visible > 0 || rows.length === 0);
+        }
+    }
+
+    if (searchInput)  searchInput.addEventListener('input', applyFilters);
+    if (typeFilter)   typeFilter.addEventListener('change', applyFilters);
+    if (statusFilter) statusFilter.addEventListener('change', applyFilters);
+})();
+</script>
 {% endblock %}
