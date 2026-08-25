@@ -10,7 +10,6 @@ Built with **Flask**, **SQLAlchemy**, and **PostgreSQL** (SQLite for local devel
 
 - [Features](#features)
 - [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
 - [Quickstart & Installation](#quickstart--installation)
 - [Seed Credentials & Roles](#seed-credentials--roles)
 - [Database Architecture & Migrations](#database-architecture--migrations)
@@ -50,68 +49,6 @@ Built with **Flask**, **SQLAlchemy**, and **PostgreSQL** (SQLite for local devel
 | **WSGI Server** | Gunicorn |
 | **Frontend** | Jinja2 templates, Tailwind CSS (CDN), vanilla JavaScript |
 | **Testing** | pytest, pytest-flask |
-| **Deployment** | Render (render.yaml IaC blueprint) |
-
----
-
-## Project Structure
-
-```
-erap/
-├── app/
-│   ├── __init__.py          # Flask app factory (create_app)
-│   ├── config.py            # Dev / Testing / Production config classes
-│   ├── extensions.py        # SQLAlchemy, Migrate, CSRF, LoginManager instances
-│   ├── cli.py               # `flask seed-db` CLI command
-│   ├── models/
-│   │   ├── __init__.py      # Model exports
-│   │   ├── user.py          # User, UserRole
-│   │   ├── department.py    # Department, Organization, OrganizationMembership
-│   │   ├── event.py         # Event, EventStatus
-│   │   ├── resource.py      # Resource, ResourceType
-│   │   ├── request.py       # ResourceRequest, ResourceRequestItem, RequestStatus
-│   │   ├── allocation.py    # ResourceAllocation, AllocationStatus
-│   │   ├── approval.py      # ApprovalStep, ApprovalScope, ApprovalStatus
-│   │   └── custom_type.py   # CustomResourceType
-│   ├── routes/
-│   │   ├── admin.py         # Admin panel (user & custom type CRUD)
-│   │   ├── auth.py          # Login / Logout
-│   │   ├── dashboard.py     # Dashboard homepage
-│   │   ├── events.py        # Event CRUD & lifecycle
-│   │   ├── resources.py     # Resource CRUD & toggle active
-│   │   ├── requests.py      # Resource request submission & management
-│   │   ├── availability.py  # Real-time availability checker (JSON API)
-│   │   └── approvals.py     # Multi-step approval workflow
-│   ├── services/
-│   │   └── allocation_service.py  # Core booking logic (540 lines)
-│   ├── forms/               # WTForms form classes
-│   ├── templates/           # Jinja2 HTML templates
-│   │   ├── base.html        # Master layout with sidebar
-│   │   ├── partials/        # Navbar, flash messages, status badges
-│   │   ├── dashboard/       # Dashboard page
-│   │   ├── events/          # Event list, detail, create/edit forms
-│   │   ├── resources/       # Resource list, create/edit forms
-│   │   ├── requests/        # Request list, detail, create form
-│   │   ├── availability/    # Availability checker
-│   │   ├── approvals/       # Approval queue
-│   │   ├── admin/           # Admin panel pages
-│   │   ├── auth/            # Login page
-│   │   └── errors/          # 400, 403, 404, 500 error pages
-│   ├── static/js/           # Client-side JavaScript
-│   └── utils/
-│       └── decorators.py    # @admin_required, assert_owns_event
-├── migrations/              # Alembic migration versions
-├── tests/                   # pytest test suite (13 test files, 78 tests)
-├── scripts/                 # Utility scripts
-├── wsgi.py                  # WSGI entrypoint
-├── Procfile                 # Gunicorn start command
-├── build.sh                 # Render build script
-├── render.yaml              # Render IaC blueprint
-├── requirements.txt         # Pinned Python dependencies
-├── pyproject.toml           # Pyright / Pylance config
-├── .env.example             # Environment variable template
-└── .gitignore
-```
 
 ---
 
