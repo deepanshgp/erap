@@ -8,13 +8,16 @@ load_dotenv()
 def _database_url():
     """Return a SQLAlchemy-compatible DATABASE_URL.
 
-    Render (and Heroku) set DATABASE_URL with the ``postgres://`` scheme,
-    but SQLAlchemy 1.4+ requires ``postgresql://``.  This helper silently
-    rewrites the prefix so the app works out of the box on Render.
+    Render (and Heroku) set DATABASE_URL with the ``postgres://`` scheme.
+    Additionally, SQLAlchemy 2.1+ defaults 'postgresql://' to the 'psycopg' (v3) driver,
+    whereas 'psycopg2-binary' is installed. We normalize postgres:// and postgresql://
+    to 'postgresql+psycopg2://' so it connects reliably across all environments.
     """
     url = os.getenv("DATABASE_URL", "sqlite:///erap.db")
     if url.startswith("postgres://"):
-        url = url.replace("postgres://", "postgresql://", 1)
+        url = url.replace("postgres://", "postgresql+psycopg2://", 1)
+    elif url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
     return url
 
 
